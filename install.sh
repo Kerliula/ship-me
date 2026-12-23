@@ -14,6 +14,8 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/skills"
 DEST="$HOME/.claude/skills"
 MODE="symlink"
 FORCE=0
+USED=""
+for arg in "$@"; do USED="$USED $(printf '%q' "$arg")"; done
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -76,7 +78,7 @@ if [ -n "$conflicts" ]; then
     echo "Not finished. $DEST already has a different version of:$conflicts"
     echo "Claude Code will use that version, so the pipeline will not work."
     echo "To replace it (the old one moves to $(dirname "$DEST")/skills-backup/):"
-    echo "  ./install.sh --force"
+    echo "  ./install.sh$USED --force"
   } >&2
   exit 1
 fi
