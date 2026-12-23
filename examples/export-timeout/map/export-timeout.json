@@ -1,0 +1,43 @@
+{
+  "title": "Contact export",
+  "lanes": [
+    {"id": "page", "title": "Contacts page"},
+    {"id": "server", "title": "Our server"},
+    {"id": "worker", "title": "Background worker", "text": "works while Anna does other things"}
+  ],
+  "boxes": [
+    {"id": "click", "lane": "page", "row": 1, "col": 1, "kind": "changed", "title": "Click Export", "text": ["Anna gets an answer", "in one second"], "commits": ["1"]},
+    {"id": "status", "lane": "page", "row": 1, "col": 2, "kind": "new", "title": "Show the state", "text": ["\"We are making", "your file\""], "commits": ["3"]},
+    {"id": "link", "lane": "page", "row": 1, "col": 3, "kind": "new", "title": "Download link", "text": ["only when the file", "is complete"], "commits": ["3"]},
+    {"id": "limits", "lane": "page", "row": 1, "col": 4, "kind": "note", "title": "Not in this work", "text": ["other data, columns,", "emails, schedules"]},
+    {"id": "save", "lane": "server", "row": 1, "col": 1, "kind": "new", "title": "Save the request", "text": ["who asked, which", "list, which state"], "commits": ["1"]},
+    {"id": "again", "lane": "server", "row": 1, "col": 2, "kind": "new", "title": "Second click", "text": ["show the first export,", "do not start another"], "commits": ["4"]},
+    {"id": "check", "lane": "server", "row": 1, "col": 3, "kind": "new", "title": "Check the person", "text": ["is it Anna? is the file", "under 24 hours old?"], "commits": ["5", "F1"]},
+    {"id": "refuse", "lane": "server", "row": 1, "col": 4, "kind": "stop", "title": "Refused", "text": ["Ben cannot get", "the file of Anna"], "commits": ["5"]},
+    {"id": "make", "lane": "worker", "row": 1, "col": 1, "kind": "new", "title": "Make the file", "text": ["50,000 contacts,", "about 96 seconds"], "commits": ["2"]},
+    {"id": "ready", "lane": "worker", "row": 1, "col": 2, "kind": "new", "title": "File is ready", "text": ["only after the", "last contact"], "commits": ["2"]},
+    {"id": "clean", "lane": "worker", "row": 1, "col": 3, "kind": "new", "title": "Delete old files", "text": ["each night"], "commits": ["5"]},
+    {"id": "failed", "lane": "worker", "row": 2, "col": 1, "kind": "stop", "title": "Export failed", "text": ["Anna sees \"failed\",", "and gets no file"], "commits": ["2"]}
+  ],
+  "arrows": [
+    {"from": "click", "to": "save"},
+    {"from": "save", "to": "again"},
+    {"from": "again", "to": "status", "label": "same export"},
+    {"from": "save", "to": "make", "label": "start"},
+    {"from": "make", "to": "ready"},
+    {"from": "make", "to": "failed", "label": "it stops"},
+    {"from": "ready", "to": "status", "label": "ready"},
+    {"from": "status", "to": "link"},
+    {"from": "link", "to": "check", "label": "click"},
+    {"from": "check", "to": "refuse"},
+    {"from": "ready", "to": "clean"}
+  ],
+  "commits": [
+    {"id": "1", "title": "Save an export request"},
+    {"id": "2", "title": "Make the file in the background"},
+    {"id": "3", "title": "Let the page ask for the state"},
+    {"id": "4", "title": "A second click does not start a second export"},
+    {"id": "5", "title": "Only the right person can download, for 24 hours"},
+    {"id": "F1", "title": "Check the age on the download"}
+  ]
+}

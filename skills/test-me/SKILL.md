@@ -24,179 +24,142 @@ sentence, don't write the test — or rewrite it until you can.
 
 ---
 
+## Language
+
+Write everything the developer reads in very simple English: ASD-STE100,
+Simplified Technical English. **Read `language.md` in the `grill-me` skill's folder
+(next to this skill's folder) now, before you write anything, and follow it.** In
+short: common words, one idea in one sentence, 20 words or fewer, say who does
+what, give a real example. No idioms, no contractions, no semicolons. Never lose a
+number, a name or a condition.
+
+---
+
 ## Input
 
-You need the `/verify-me` output: the markdown file at
-`docs/verification/<topic>.md` (or wherever the developer points you).
-That file's "Unit tests still needed" and "Feature tests still needed"
-sections are your starting checklist — plus its request log, which
-already shows real inputs and real outputs you can turn into concrete
-assertions.
+You need the `/verify-me` report, `docs/verification/<slug>.md`. Its "Tests still
+needed" list is your starting point. Also read the grilling file and
+`docs/rules/<slug>.json`: they say what must be true. If there is no report, ask
+for it, or ask what must be protected. Don't guess from the code.
 
-Also read, if available, the matching `/grill-me` and `/solve-me`
-files — they tell you *why* a rule exists, which is exactly what makes
-a test meaningful instead of arbitrary.
-
-If none of these exist, ask for them or for a plain description of
-what needs test coverage. Don't invent test cases from guessing what
-the code probably does.
+**Look at `Status:` first.** If it says `problems found`, stop and tell the
+developer: a test must not protect a mistake. If they accept a problem, write
+`→ Accepted: "<their words>"` under it. When no other problem is left, set `Status:
+problems accepted`. Write no test for an accepted problem, or for a request with ❓.
 
 ---
 
 ## Step 1 — Learn how this project already tests things
 
-Before writing anything, look at how existing tests in this codebase
-are structured: which test framework, how the database is reset
-between tests, how factories are used, naming conventions, folder
-layout (unit vs. feature), how HTTP requests are made in tests, how
-auth is set up in tests. Use CodeGraph or search for the closest
-existing test to what you're about to write.
+Look at the existing tests: the framework, how the database is reset, factories,
+names, folders, how a person logs in. Find the closest existing test to the one
+you're about to write.
 
-New tests should read like they were written by whoever wrote the
-existing ones — same style, same helpers, same conventions. Don't
-introduce a new testing pattern when the project already has one.
+New tests should read as if the same people wrote them. Don't bring in a new way
+of testing when the project already has one.
 
 ---
 
-## Step 2 — Turn the checklist into real test cases
+## Step 2 — Turn the list into test cases
 
-For every item in verify-me's "tests still needed" lists, write down,
-in one line, the real-world rule or scenario it protects — pulling
-this from the grill-me/solve-me docs when possible. This becomes the
-test's reason to exist, and later its explanation and its name.
+For each item, write one line: which rule it protects, and which real mistake it
+would catch. 
 
-Group the work into two batches, matching verify-me's split:
-
-- **Unit test batch** — small, isolated pieces of logic.
-- **Feature test batch** — real end-to-end behavior through the actual
-  endpoints, matching what was manually proven with curl in verify-me.
+- **The expected result comes from the rule or the approved solution, never from what
+  the app returned.** Take the inputs from requests with ✅ in the newest run. For a
+  case that nobody could try, take them from the rule.
+- **Look for what the list forgot.** Every requirement needs at least one test. Money,
+  access and "must always stay true" also need: both sides of each limit and the exact
+  limit, the action done two times, an amount that doesn't divide evenly, each old
+  feature that shows or changes the same data, each list (every page, and its count),
+  each person and each value that must be refused (more than she bought, a wrong
+  type), and "nothing changed" after a refusal or a failure.
+- A fixed problem always gets a test. It already happened once.
 
 ---
 
-## Step 3 — Filter out useless tests before writing them
+## Step 3 — Drop the useless ones
 
-For each candidate test, check it against this list. If it matches
-any of these, rewrite it or drop it:
+Rewrite or drop a test that:
 
-- **Can't fail.** The assertion is so loose or so tied to the code's
-  own logic that almost any change would still pass.
-- **Tests the framework, not the feature.** E.g. asserting that
-  Eloquent saved a field to the database — that's proving the ORM
-  works, not that your rule works.
-- **Tests implementation, not behavior.** Asserting a private method
-  was called, an internal query ran, or an exact internal step
-  happened — these break on harmless refactors and don't actually
-  prove the outward behavior is correct.
-- **Only checks that a mock was called.** If the test sets up a mock
-  and then asserts the mock was called the way the code calls it,
-  it's just restating the code. Prefer using the real thing (real
-  database, real objects) unless there's a real reason not to
-  (external network calls, sending real emails, calling a paid API).
-- **Vague name, vague purpose.** Names like `test_it_works` or
-  `test_basic_functionality` tell you nothing about what broke when it
-  fails. A good name states the scenario and the expected outcome.
-- **Duplicate coverage.** If another test already proves this exact
-  behavior, don't write a second one that just phrases it differently.
-
-A test earns its place only if you can say: "if this behavior broke,
-this test would turn red, and the failure message would tell someone
-what actually broke."
+- **Can't fail.** Almost any change to the code would still pass.
+- **Tests the framework.** A model saves a field, and none of our code decides the
+  value. But a check of the database after a real request is not this. It's often
+  the best check.
+- **Tests how, not what.** A private method was called, a query ran, a step came
+  first. It breaks when somebody cleans up the code, and proves nothing.
+- **Only repeats the code with a mock.** Use the real database and real objects. For
+  email, payments and files, use the framework's fake, and check the result: how many,
+  to whom, how much, what it says, and none when the action fails. For a file: in
+  which storage, and private or public. Run a job for real, and check what it made.
+  "The job was sent" proves nothing.
+- **Proves the same thing twice.** But the other side of a limit, another role or
+  another person is not the same thing.
+- **Pretends to test a race.** Two requests one after the other don't prove it. Test
+  the unique rule in the database, or the check that refuses the second request. A
+  normal test can't prove a lock: write "no test", and why. If nothing protects the
+  case, tell the developer.
 
 ---
 
 ## Step 4 — Write the tests
 
-For each surviving test case:
+- Set up real data, do one thing, check the real result: the response **and** what
+  changed in the database, the mailbox or the balance.
+- **Make the normal test data rich, and use it in every test:** an order with two
+  products, two pieces of one, a discount, and a second customer. With one product at
+  full price, wrong money and a second email look right. Use simpler data only when the
+  rule is about it.
+- The name says the situation and the result: "a customer gets nothing back 11
+  hours before the class", not "test cancel 2".
+- One test, one behavior. No test needs another test to run first.
+- Set the time in the test. A test that uses the real clock fails one day a year.
 
-- Follow the Arrange → Act → Assert shape: set up real data (using
-  factories, matching project convention), do the one thing being
-  tested, then check the real, observable outcome — a response body
-  and status code for feature tests, a return value or resulting state
-  for unit tests.
-- Give it a name that states the scenario and the expected result in
-  plain words (e.g. "a user cannot confirm an email change with an
-  expired token," not "test email 2").
-- One test, one behavior. If a test needs "and" to describe what it
-  checks, it's probably two tests.
-- Use the project's real database setup for feature tests (whatever
-  this project already uses to reset state between tests) instead of
-  mocking the database.
-- Reuse the real inputs and outputs from the verify-me request log
-  where they apply — they're already proven-correct examples of real
-  behavior.
-- Keep tests independent — no test should depend on another test
-  having run first or left data behind.
+**First check which database the tests use.** If it's the app's own database, stop and
+tell the developer: the tests can empty it.
 
-Write one batch at a time (unit, then feature, or whatever grouping
-makes sense for the size of the work). After each batch, run it and
-confirm it passes for real — don't assume.
+After each group of tests, run it. After the last group, run the whole test suite
+once, and report everything that fails, also tests you didn't write.
 
 ---
 
-## Step 5 — Prove the important tests actually catch something
+## Step 5 — Prove that the important tests can fail
 
-For the tests protecting the most important rules (the "must always
-stay true" ones), do a quick sanity check: temporarily break the
-behavior the test is supposed to protect (comment out the check,
-revert the fix, whatever is fastest), run the test, and confirm it
-actually fails. Then put the real code back and confirm it passes
-again.
+Do this for every rule about money, access, lost data or "must always stay true",
+and for every fixed problem: break the code on purpose (change `>=` to `>`, remove
+the check), run the test, and see it fail **on the expected result**, not on a crash.
+Then put the code back, and see it pass. If the test still passes with broken code, it's
+useless. Fix it.
 
-This is the fastest way to know a test isn't just decoration. Skip it
-for very simple tests where it's obvious the assertion would catch a
-real break; do it for anything protecting a rule that matters.
-
----
-
-## Step 6 — Explain why each test is useful
-
-After finishing a batch of tests (or all of them, if the batch is
-small), explain plainly, for each test or tight group of tests:
-
-- **What it protects** — the real rule, edge case, or bug it exists
-  for, in plain language, naming the requirement number (R<n>) the
-  verify-me list tagged it with when there is one.
-- **What would slip through without it** — what could go wrong later
-  (a bad refactor, a forgotten edge case) that this test would catch.
-- **Why it's a good test** — one line on what makes it solid: it
-  checks real, observable behavior; it has a name that explains
-  itself when it fails; it isn't tied to implementation details that
-  could change without the actual behavior changing.
-
-Keep this explanation short and plain — a sentence or two per test or
-group, not a essay. The goal is that the developer trusts these tests
-without having to re-derive why each one exists.
+**Never use `git checkout`, `git restore` or `git stash` to undo your edit:** the
+feature may not be committed yet, and they would delete it. Before you break a file,
+copy it to a folder outside the project, and write both paths in the verification file.
+Afterwards put the copy back, compare the two files, and remove that line. If such a
+line is already there when you start, put that copy back first.
 
 ---
 
-## Rules
+## Step 6 — Report and write it down
 
-- Don't write a test unless you can state the real mistake it would
-  catch.
-- Don't mock things you could just use for real, unless there's a
-  concrete reason (external/paid/slow services).
-- Don't assert on implementation details (private internals, exact
-  query counts, exact call order) when asserting on the observable
-  outcome would do.
-- Don't pad the count with near-duplicate tests.
-- Match this project's existing testing conventions over generic
-  textbook style when the two disagree.
-- Don't change application code to make a test pass — if a test
-  reveals a real bug, report it plainly instead of quietly patching
-  around it.
+Add `## Tests written` to `docs/verification/<slug>.md`, and show the same list to
+the developer:
+
+- each test file, with one sentence for each test: which rule it protects (R<n>) and
+  what would go wrong without it,
+- each test you dropped, and why,
+- each requirement that has no test, and why,
+- the result of the whole suite.
+
+**If a test finds a real bug**, don't change the app's code. Leave the failing test
+in place: it's the proof. In the verification file, add the bug as the next numbered
+request with `Result: ❌`, and to "Problems found" and "Requirements". Add it to the
+rules file as an example with `"found": true` (see `rules.md`), set `Status: problems
+found`, and name your section `## Tests, not finished`. Tell the developer first.
 
 ---
 
 ## Done means
 
-- Every real item from verify-me's "tests still needed" lists has
-  either been written as a genuine test or explicitly dropped with a
-  one-line reason why it wasn't worth writing.
-- Every written test would visibly fail if the behavior it protects
-  broke — spot-checked for the important ones.
-- Every test has a name that explains the scenario and expected result
-  on its own.
-- No test only restates a mock call, tests the framework, or checks an
-  internal implementation detail instead of real behavior.
-- The developer has a short, plain-language explanation of why each
-  test (or group of tests) is useful and what it would catch.
+- Every requirement has a test, or a reason why not.
+- You saw every important test fail when the code was broken, and the app's code is
+  exactly as it was before you started.

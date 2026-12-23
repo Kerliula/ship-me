@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 971" width="610" height="971" role="img"><title>Contact export. 6 rules. Is each one right? Is one missing?</title><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px}
+.t{font-size:14px;font-weight:600}.lane{fill:none}.box rect{stroke-width:1.2}.other rect,.other.key{stroke-dasharray:5 4}
+.now rect{stroke-width:2.6}.later{opacity:.5}.line,.head{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.head{stroke-width:1.6}.line.bad{stroke-dasharray:5 4}.go{stroke-width:2.2}.pt{font-size:11px;font-weight:700}.ct{font-size:10.5px;font-weight:700}
+.bg{fill:#fff}.lane{stroke:#dcdbd5}.t{fill:#1f1f1d}.m{fill:#5a5953}
+.new rect,.new.key{fill:#dcf5ea;stroke:#1d9e75}.new .t{fill:#04342c}.new .m{fill:#0b5c49}
+.changed rect,.changed.key{fill:#e0eefb;stroke:#378add}.changed .t{fill:#042c53}.changed .m{fill:#134f8c}
+.same rect,.same.key{fill:#eeede8;stroke:#8d8c85}.same .t{fill:#2c2c2a}.same .m{fill:#55544e}
+.other rect,.other.key{fill:none;stroke:#8d8c85}
+.stop rect,.stop.key{fill:#fbe8df;stroke:#d85a30}.stop .t{fill:#4a1b0c}.stop .m{fill:#8a3417}
+.line{stroke:#7b7a73}.head{stroke:#7b7a73}.bad{stroke:#d0502a}.go{stroke:#1f1f1d}
+.now rect{stroke:#1f1f1d}.pill{fill:#1f1f1d}.pt{fill:#fff}.c{fill:#fff;stroke:#7b7a73}.ct{fill:#1f1f1d}.c.on{fill:#1d9e75;stroke:#1d9e75}.ct.on{fill:#fff}.c.cur{fill:#1f1f1d;stroke:#1f1f1d}.ct.cur{fill:#fff}
+@media (prefers-color-scheme:dark){
+.bg{fill:#1a1a1a}.lane{stroke:#3a3a38}.t{fill:#f1f0ec}.m{fill:#b4b3ad}
+.new rect,.new.key{fill:#085041;stroke:#5dcaa5}.new .t{fill:#9fe1cb}.new .m{fill:#5dcaa5}
+.changed rect,.changed.key{fill:#0c447c;stroke:#85b7eb}.changed .t{fill:#cfe3f8}.changed .m{fill:#9cc6f0}
+.same rect,.same.key{fill:#444441;stroke:#a3a29b}.same .t{fill:#e3e2dc}.same .m{fill:#bcbbb4}
+.other rect,.other.key{fill:none;stroke:#77766f}
+.stop rect,.stop.key{fill:#712b13;stroke:#f0997b}.stop .t{fill:#f7cdbd}.stop .m{fill:#f0997b}
+.line{stroke:#98978f}.head{stroke:#98978f}.bad{stroke:#e0653a}.go{stroke:#f1f0ec}
+.now rect{stroke:#fff}.pill{fill:#fff}.pt{fill:#1a1a1a}.c{fill:#1a1a1a;stroke:#b4b3ad}.ct{fill:#f1f0ec}.c.on{fill:#5dcaa5;stroke:#5dcaa5}.ct.on{fill:#04342c}.c.cur{fill:#fff;stroke:#fff}.ct.cur{fill:#1a1a1a}
+}
+.x{font-size:12.5px}.mark{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.x{fill:#1f1f1d}.new .x{fill:#04342c}.stop .x{fill:#4a1b0c}.other .x{fill:#5a5953}.new .mark{stroke:#0f7a58}.stop .mark{stroke:#c2441c}.c.no{fill:#c2441c;stroke:#c2441c}.ct.no{fill:#fff}.ask rect{fill:#fff4d1;stroke:#c9930f}.ask .x{fill:#4d3800}
+@media (prefers-color-scheme:dark){.x{fill:#f1f0ec}.new .x{fill:#c5f0df}.stop .x{fill:#fbdccf}.other .x{fill:#b4b3ad}.new .mark{stroke:#5dcaa5}.stop .mark{stroke:#f0997b}.c.no{fill:#d85a30;stroke:#d85a30}.ct.no{fill:#fff}.ask rect{fill:#4a3606;stroke:#e0b040}.ask .x{fill:#fae3a6}}</style>
+<rect class="bg" width="610" height="971"/><text x="20" y="30" class="t" style="font-size:18px">Contact export: the rules</text>
+<rect class="lane" x="16" y="100" width="578" height="785" rx="12"/>
+<text x="20" y="51" class="m" style="font-size:13px">6 rules. Is each one right? Is one missing?</text>
+<text x="38" y="92" class="m">What happens</text>
+<text x="324" y="92" class="m">What must happen then</text>
+<rect class="c" x="36" y="112" width="29" height="20" rx="10"/>
+<text x="50.5" y="126" class="ct" text-anchor="middle">R1</text>
+<text x="74" y="127" class="t" style="font-size:15px">Anna gets an answer at once</text>
+<g class="box same"><rect x="36" y="142" width="252" height="51" rx="7"/><text x="48" y="163" class="x">Anna clicks Export. She has 50,000</text><text x="48" y="180" class="x">contacts.</text></g>
+<path class="line" d="M292 167.5H317"/><path class="head" d="M311 162.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="142" width="252" height="51" rx="7"/><text x="334" y="163" class="x">The page answers in less than 1</text><text x="334" y="180" class="x">second.</text></g>
+<line class="lane" x1="16" y1="207" x2="594" y2="207"/>
+<rect class="c" x="36" y="219" width="29" height="20" rx="10"/>
+<text x="50.5" y="233" class="ct" text-anchor="middle">R2</text>
+<text x="74" y="234" class="t" style="font-size:15px">Anna can download the complete file</text>
+<g class="box same"><rect x="36" y="249" width="252" height="51" rx="7"/><text x="48" y="270" class="x">Anna has 50,000 contacts. She</text><text x="48" y="287" class="x">downloads the file.</text></g>
+<path class="line" d="M292 274.5H317"/><path class="head" d="M311 269.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="249" width="252" height="51" rx="7"/><text x="334" y="278.5" class="x">She gets 50,000 rows and a header.</text></g>
+<g class="box same"><rect x="36" y="308" width="252" height="51" rx="7"/><text x="48" y="329" class="x">Anna has no contacts. She clicks</text><text x="48" y="346" class="x">Export.</text></g>
+<path class="line" d="M292 333.5H317"/><path class="head" d="M311 328.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="308" width="252" height="51" rx="7"/><text x="334" y="337.5" class="x">She gets a file with only the header.</text></g>
+<line class="lane" x1="16" y1="373" x2="594" y2="373"/>
+<rect class="c" x="36" y="385" width="29" height="20" rx="10"/>
+<text x="50.5" y="399" class="ct" text-anchor="middle">R3</text>
+<text x="74" y="400" class="t" style="font-size:15px">A second click does not start a second export</text>
+<g class="box same"><rect x="36" y="415" width="252" height="34" rx="7"/><text x="48" y="436" class="x">Anna clicks Export two times.</text></g>
+<path class="line" d="M292 432H317"/><path class="head" d="M311 427l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="415" width="252" height="34" rx="7"/><text x="334" y="436" class="x">The app makes one file.</text></g>
+<line class="lane" x1="16" y1="463" x2="594" y2="463"/>
+<rect class="c" x="36" y="475" width="29" height="20" rx="10"/>
+<text x="50.5" y="489" class="ct" text-anchor="middle">R4</text>
+<text x="74" y="490" class="t" style="font-size:15px">Only Anna can download her file</text>
+<g class="box same"><rect x="36" y="505" width="252" height="51" rx="7"/><text x="48" y="526" class="x">Ben shares the list with Anna. He</text><text x="48" y="543" class="x">opens her link.</text></g>
+<path class="line" d="M292 530.5H317"/><path class="head" d="M311 525.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="505" width="252" height="51" rx="7"/><text x="334" y="534.5" class="x">The app refuses.</text></g>
+<g class="box same"><rect x="36" y="564" width="252" height="51" rx="7"/><text x="48" y="585" class="x">A person who is not logged in opens</text><text x="48" y="602" class="x">the link.</text></g>
+<path class="line" d="M292 589.5H317"/><path class="head" d="M311 584.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="564" width="252" height="51" rx="7"/><text x="334" y="593.5" class="x">The app refuses.</text></g>
+<line class="lane" x1="16" y1="629" x2="594" y2="629"/>
+<rect class="c" x="36" y="641" width="29" height="20" rx="10"/>
+<text x="50.5" y="655" class="ct" text-anchor="middle">R5</text>
+<text x="74" y="656" class="t" style="font-size:15px">The file is there for 24 hours</text>
+<g class="box same"><rect x="36" y="671" width="252" height="34" rx="7"/><text x="48" y="692" class="x">Anna opens the link after 2 minutes.</text></g>
+<path class="line" d="M292 688H317"/><path class="head" d="M311 683l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="671" width="252" height="34" rx="7"/><text x="334" y="692" class="x">She gets the file.</text></g>
+<g class="box same"><rect x="36" y="713" width="252" height="51" rx="7"/><text x="48" y="742.5" class="x">Anna opens the link after 26 hours.</text></g>
+<path class="line" d="M292 738.5H317"/><path class="head" d="M311 733.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="713" width="252" height="51" rx="7"/><text x="334" y="734" class="x">The app refuses, and says that the</text><text x="334" y="751" class="x">file is too old.</text></g>
+<line class="lane" x1="16" y1="778" x2="594" y2="778"/>
+<rect class="c" x="36" y="790" width="29" height="20" rx="10"/>
+<text x="50.5" y="804" class="ct" text-anchor="middle">R6</text>
+<text x="74" y="805" class="t" style="font-size:15px">Anna sees when the export fails</text>
+<g class="box same"><rect x="36" y="820" width="252" height="51" rx="7"/><text x="48" y="849.5" class="x">The export stops in the middle.</text></g>
+<path class="line" d="M292 845.5H317"/><path class="head" d="M311 840.5l6 5-6 5"/>
+<g class="box changed"><rect x="322" y="820" width="252" height="51" rx="7"/><text x="334" y="841" class="x">The page shows &quot;failed&quot;. Anna gets no</text><text x="334" y="858" class="x">file.</text></g>
+<text x="20" y="911" class="t">We will not build</text>
+<text x="20" y="930" class="m">Other data · A choice of columns · Exports on a schedule · Emails with the file · A new page</text>
+<text x="20" y="949" class="m">design · A faster export</text>
+</svg>

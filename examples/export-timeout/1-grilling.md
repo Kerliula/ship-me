@@ -1,106 +1,120 @@
-# Exporting a big contact list never finishes
+# Export of a big contact list never finishes
 
-> Produced by `/grill-me`. Real path in a project: `docs/grilling/export-timeout.md`
+> Part 1 of `/grill-me` wrote this file. Real path in a project:
+> `docs/grilling/export-timeout.md`
+
+Status: passed
 
 ## What happens now
 
-Someone clicks "Export" on their contacts page. The page sits there
-spinning. On small accounts it hands back a file after a few seconds. On
-big accounts the page eventually gives up with a generic error, and no
-file ever arrives.
+A person clicks "Export" on the contacts page. The page shows a spinner.
+A small account gets a file after a few seconds. A big account gets an
+error, and no file.
 
-People assume the click didn't register, so they click again. Each click
-starts the whole thing over, which makes the account slower for everyone
-using it, including the person waiting.
+The person thinks that the click did not work, so they click again. Each
+click starts the full export again. This makes the account slower for
+everyone who uses it.
 
 ## What should happen instead
 
-Clicking "Export" should always come back immediately with "we're working
-on it." The file gets made in the background. When it's ready, the person
-can download it. If it fails, they're told it failed.
+The page answers immediately: "We are making your file." The app makes the
+file in the background. When the file is ready, the person can download it.
+If the export fails, the page tells the person.
 
 ## Why this matters
 
-Export is how people get their data out — for a mailing tool, for a
-report, for their accountant. An export that silently fails on exactly
-the accounts with the most data is worst for the customers who matter
-most. Two of them have asked about it by email.
+People need their contacts for other tools, for reports, and for their
+accountant. The export fails for the accounts with the most contacts. These
+are our biggest customers. Two of them sent us an email about it.
 
 ## Who / what this affects
 
-- Anyone exporting contacts (all plans)
-- Most visible on accounts above roughly 20,000 contacts
-- The shared background workers, which the repeated clicking ties up
+- Each person who exports contacts, on all plans
+- Mostly accounts with more than 20,000 contacts
+- The background workers, because repeated clicks keep them busy
 
 ## States and how they change
 
-    requested → building → ready → (expired)
-                       ↘ failed
+    requested → building → ready → expired
+                    ↘ failed
 
-- **requested** — we've written down that they asked, nothing made yet
-- **building** — the file is actively being put together
-- **ready** — the file exists and can be downloaded
-- **failed** — something went wrong; the person is told
-- **expired** — the file is past its keep-window and is gone
+- **requested** — the app saved the request. It did not start the file yet.
+- **building** — the app makes the file now.
+- **ready** — the file is complete. The person can download it.
+- **failed** — something went wrong. The page tells the person.
+- **expired** — the file is too old. The app deleted it.
 
 ## Rules
 
-- Asking for an export always answers straight away, whatever the size.
-- One account can only have one export being built at a time, per list.
-- Asking again while one is building points at the one already running —
-  it does not start a second.
-- Only the person's own account can download the result.
-- A finished file stays downloadable for a limited window, then goes away.
-- A failure is shown to the person, not swallowed.
+- The page always answers immediately, for each size of account.
+- One person can have only one export in progress for each list.
+- If the person asks again, the app shows the export that is in progress.
+- Only the person who asked for the export can download it.
+- The person can download the file for 24 hours. After that, they cannot.
+- If the export fails, the page tells the person.
 
-## Limits / must-respect constraints
+## Limits
 
-- Background workers are shared with billing and email jobs — an export
-  can't be allowed to hog them indefinitely.
-- File storage is not free; finished exports can't accumulate forever.
-- We can't change the contacts table structure as part of this work.
+- Billing and email use the same background workers. An export must not
+  block them.
+- File storage costs money. The app must not keep old files.
+- We cannot change how the app stores contacts.
 
 ## Out of scope
 
-- Exporting anything other than contacts (deals, invoices, notes)
-- Choosing which columns are exported — it stays the fixed column set
-- Scheduled or recurring exports
-- Emailing the file as an attachment
-- Any change to the contacts page's design beyond the button's behavior
-- Making the export itself faster — slow is fine as long as it finishes
+- Export of other data: deals, invoices, notes
+- A choice of columns
+- Exports on a schedule
+- An email with the file in it
+- A new design for the contacts page
+- A faster export. A slow export is fine if it finishes.
 
 ## Must always stay true
 
-- Nobody can ever download another account's export.
-- A person is never left with a spinning page and no answer.
-- An export that says "ready" actually has a complete, openable file
-  behind it — never a partial one.
+- A person can never download an export that another person asked for. (R4)
+- A person never waits at a spinner with no answer. (R1)
+- A file that is "ready" is always complete. (R2)
 
 ## Edge cases and what happens
 
-- **Clicks Export twice quickly** → second click attaches to the first
-  export, no second build starts
-- **Clicks Export while a previous one is still building** → same as above
-- **Account has zero contacts** → export still completes, file has just
-  the header row
-- **The build crashes halfway** → state becomes failed, the person sees
-  it, the half-made file is not downloadable
-- **Person opens an old link after the keep-window** → told it expired,
-  no file
-- **Person is logged out and pastes a download link** → refused
-- **Person from another account pastes the link** → refused
+- **The person clicks Export two times** → the app makes one file.
+- **The account has no contacts** → the file has only the header row.
+- **The export stops in the middle** → the page shows "failed". The person
+  cannot download the incomplete file.
+- **The person opens the link after 24 hours** → the app refuses, and says
+  that the file expired.
+- **A person who is not logged in opens the link** → the app refuses.
+- **A person from another account opens the link** → the app refuses.
+- **A colleague who shares the list opens the link** → the app refuses.
 
-## How we'll know it worked
+## What else this touches
 
-Ask for an export on the biggest test account. The page answers instantly.
-Some time later the file is downloadable and opens with the right number
-of rows. Asking twice in a row produces one export, not two. An old link
-stops working. Another account's link is refused.
+- **People:** each person who sees the contacts can export them. Support staff cannot
+  download a file.
+- **One or many:** one export for each list at the same time.
+- **Money:** not relevant: an export is free on all plans.
+- **Time:** the file is there for 24 hours from the moment when it is ready. The time zone
+  changes nothing.
+- **Undo:** the person can always start a new export.
+- **Messages:** the page tells the person. The app sends no email.
+- **Same data:** invoice emails use the same background workers. They must not wait.
+- **Old data:** not relevant: the app saved no exports before.
+- **Other systems:** the file storage can be full. Then the export fails, and the page says so.
+- **Law and contracts:** the file has private data, so the app deletes it.
+- **Start:** everybody gets it on the same day.
 
-## Open questions
+## Important assumptions
 
-- Exact keep-window length. Starting at 24 hours; the person on support
-  can change it later without redesigning anything.
+| | We assume | If instead | What would change | Status |
+|---|---|---|---|---|
+| 🔴 | The person can wait for the file | They need it in the same second | We build about 60% again: no background work and no states | Confirmed by the product manager |
+| 🔴 | A file belongs to one person | It belongs to everyone who shares the list | A colleague gets private contacts, or cannot get a file that they need | Confirmed by the developer |
+| 🟡 | 24 hours is long enough | People need a week | We change one number, and the storage costs more | Confirmed by the developer |
+
+## Questions that came up during the design
+
+- **Anna and Ben share a list. Anna exports it. Can Ben download the
+  file?** → No, only Anna. The critic asked this in round 1.
 
 ---
 
@@ -108,34 +122,36 @@ stops working. Another account's link is refused.
 
 ### What we're building
 
-- R1 — Asking for an export answers immediately, no matter how big the account is.
-- R2 — The finished file becomes downloadable once it's fully built.
-- R3 — Asking again while one is already building does not start a second one.
-- R4 — Only the account that asked for an export can download it.
-- R5 — A finished export stops being downloadable after 24 hours.
-- R6 — An export that fails is shown as failed, not left silent.
+![Every rule with an example](rules/export-timeout-agreed.svg)
+
+- R1 — The page answers immediately when a person asks for an export.
+- R2 — The person can download the file when it is complete.
+- R3 — If an export is in progress, a second click does not start another one.
+- R4 — Only the person who asked for the export can download it.
+- R5 — The person cannot download the file after 24 hours.
+- R6 — If an export fails, the page shows that it failed.
 
 ### What we touch
 
-- The contacts export button and the page it lives on
-- A new record of export requests and their state
-- Background job processing
-- Wherever generated files are stored
+- The Export button and the contacts page
+- A new record for each export request and its state
+- The background work
+- The place where the app stores files
 
 ### What we do NOT touch / out of scope
 
-- Exports of anything other than contacts
-- Which columns get exported
-- Scheduled or recurring exports
-- Emailing the file as an attachment
-- The visual design of the contacts page
-- The speed of the export itself
+- Export of other data: deals, invoices, notes
+- A choice of columns
+- Exports on a schedule
+- An email with the file in it
+- The design of the contacts page
+- The speed of the export
 
 ### How we'll know it works
 
-1. Export on a 50,000-contact account → page answers in under a second.
-2. Wait for it to finish → file downloads and has 50,000 rows plus a header.
-3. Click Export twice in a row → only one export exists.
-4. Try to download it from a different account → refused.
-5. Try to download it 24 hours later → refused, clearly explained.
-6. Force a failure mid-build → state shows failed, no file is offered.
+1. R1: Export 50,000 contacts → the page answers in less than one second.
+2. R2: Wait until it finishes → the file has 50,000 rows and a header.
+3. R3: Click Export two times → the app makes one export.
+4. R4: Open the link from a different account → the app refuses.
+5. R5: Open the link after 24 hours → the app refuses, and says why.
+6. R6: Stop the export in the middle → the page shows "failed", with no file.

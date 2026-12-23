@@ -1,0 +1,132 @@
+{
+  "title": "Contact export",
+  "source": "examples/export-timeout/1-grilling.md",
+  "checks": "examples/export-timeout/6-verification.md",
+  "rules": [
+    {
+      "id": "R1",
+      "rule": "Anna gets an answer at once",
+      "examples": [
+        {
+          "when": "Anna clicks Export. She has 50,000 contacts.",
+          "then": "The page answers in less than 1 second.",
+          "got": "The page answered in 0.34 seconds.",
+          "ok": true,
+          "proof": "request 1"
+        }
+      ],
+      "code": [
+        "app/Http/Controllers/ContactExportController.php:18-34"
+      ]
+    },
+    {
+      "id": "R2",
+      "rule": "Anna can download the complete file",
+      "examples": [
+        {
+          "when": "Anna has 50,000 contacts. She downloads the file.",
+          "then": "She gets 50,000 rows and a header.",
+          "got": "She got 50,000 rows and a header.",
+          "ok": true,
+          "proof": "requests 3, 4"
+        },
+        {
+          "when": "Anna has no contacts. She clicks Export.",
+          "then": "She gets a file with only the header.",
+          "got": "She got a file with only the header.",
+          "ok": true,
+          "proof": "request 9"
+        }
+      ],
+      "code": [
+        "app/Jobs/BuildContactExport.php:31-52"
+      ]
+    },
+    {
+      "id": "R3",
+      "rule": "A second click does not start a second export",
+      "examples": [
+        {
+          "when": "Anna clicks Export two times.",
+          "then": "The app makes one file.",
+          "got": "The app made one file, 10 times out of 10.",
+          "ok": true,
+          "proof": "request 5"
+        }
+      ],
+      "code": [
+        "app/Models/ExportRequest.php:40-58"
+      ]
+    },
+    {
+      "id": "R4",
+      "rule": "Only Anna can download her file",
+      "examples": [
+        {
+          "when": "Ben shares the list with Anna. He opens her link.",
+          "then": "The app refuses.",
+          "got": "The app refused: \"This export belongs to another person.\"",
+          "ok": true,
+          "proof": "request 6"
+        },
+        {
+          "when": "A person who is not logged in opens the link.",
+          "then": "The app refuses.",
+          "got": "The app refused.",
+          "ok": true,
+          "proof": "request 7"
+        }
+      ],
+      "code": [
+        "app/Policies/ExportRequestPolicy.php:12-19"
+      ]
+    },
+    {
+      "id": "R5",
+      "rule": "The file is there for 24 hours",
+      "examples": [
+        {
+          "when": "Anna opens the link after 2 minutes.",
+          "then": "She gets the file.",
+          "got": "She got the file.",
+          "ok": true,
+          "proof": "request 14"
+        },
+        {
+          "when": "Anna opens the link after 26 hours.",
+          "then": "The app refuses, and says that the file is too old.",
+          "got": "The app refused: \"This export expired.\"",
+          "ok": true,
+          "proof": "request 13"
+        }
+      ],
+      "code": [
+        "app/Policies/ExportRequestPolicy.php:21-27"
+      ]
+    },
+    {
+      "id": "R6",
+      "rule": "Anna sees when the export fails",
+      "examples": [
+        {
+          "when": "The export stops in the middle.",
+          "then": "The page shows \"failed\". Anna gets no file.",
+          "got": "The page showed \"failed\", with no download link.",
+          "ok": true,
+          "proof": "request 10"
+        }
+      ],
+      "code": [
+        "app/Jobs/BuildContactExport.php:60-78"
+      ]
+    }
+  ],
+  "not": [
+    "Other data",
+    "A choice of columns",
+    "Exports on a schedule",
+    "Emails with the file",
+    "A new page design",
+    "A faster export"
+  ]
+}
