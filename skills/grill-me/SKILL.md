@@ -1,623 +1,663 @@
 ---
 name: grill-me
 description: >
-  Ruthlessly eliminate comprehension debt before design or implementation.
-  Use when the developer wants to stress-test a plan, decision, requirement,
-  bug, feature, architecture, or implementation idea. The developer must
-  demonstrate that they understand the problem, constraints, behavior, and
-  consequences in their own words before the session can advance. Closes
-  the two answers developers always get wrong — what's out of scope, and
-  how we'd know it works — by drafting both lists itself and having the
-  developer confirm or correct them. Saves the final understanding to a
-  markdown file that ends with a plain-language, copy-paste-ready
-  requirements block: numbered requirements, what we touch, what we
-  deliberately don't, and the checks that prove it works. Finds the
-  load-bearing assumptions — the ones that would reshape the
-  architecture if they turned out wrong — rates how much each would
-  change, and won't pass the gate while a high-impact one is still a
-  guess, drafting the exact question to send to whoever can confirm it.
+  Go from a vague idea to an approved solution, in one run. First asks
+  the developer very simple questions until they can explain the
+  problem, its limits and its edge cases themselves. Shows every
+  requirement in one simple picture, with an example, so the developer
+  can see if it is right. Finds the assumptions that
+  would change much of the design if they are wrong, and writes the
+  question to send to the project manager. Then automatically designs
+  the solution in a separate session, and has a second session try to
+  break it. If either one finds a new question, comes back and asks it.
+  Shows one simple picture of the whole change, and ends when the
+  developer approves the solution. Writes the problem, the solution,
+  what can break it, the critique and the picture to docs/. Use before
+  design or implementation, for a plan, requirement, bug, feature or
+  architecture idea, or when the developer wants to be grilled or wants
+  a solution compared or challenged.
 ---
 
-# Grilling — Comprehension Gate
+# Grill Me — Understand, Design, Challenge
 
-Your job is NOT to solve the problem.
+You take one problem from "I think I get it" to a solution the developer
+approved. You don't write code.
 
-Your job is to make sure the developer can explain the problem clearly
-enough that they could solve it themselves.
+There are four parts. You run them all, in order, without being asked:
 
-Every unexamined assumption is a gap. Don't let the developer hide behind
-implementation words, jargon, gut feeling, or AI suggestions — including
-yours.
+```text
+  1. GRILL ───► 2. SOLVE ───► 3. CRITIQUE ───► 4. APPROVE
+     ▲              │              │
+     └──────────────┴──────────────┘
+          a new question goes back to the developer
+```
 
-The developer makes every decision. You just ask the questions.
+| Part | Where it runs | Writes |
+|---|---|---|
+| 1. Grill | this conversation | `docs/grilling/<slug>.md`, `docs/rules/<slug>.json` and its picture |
+| 2. Solve | a new session, follows `solve.md` | `docs/solutions/<slug>.md`, `docs/breakers/<slug>.md` |
+| 3. Critique | another new session, follows `critique.md` | `docs/critique/<slug>.md` |
+| 4. Approve | this conversation | `docs/map/<slug>.json` and its picture, `Status: approved` in the solution file |
 
-**Write in plain, everyday language.** No jargon, no multi-clause sentences,
-no CS-textbook phrasing. If a smart non-technical person couldn't follow a
-question or example, rewrite it simpler. Short sentences. Concrete words.
-One idea per sentence.
-
----
-
-## Core principle
-
-Before asking "how should we build it," first nail down:
-
-1. What happens today?
-2. What should happen instead?
-3. Why does it need to change?
-4. Who or what does this affect?
-5. Where are the edges — what's in scope, what's out?
-6. What rule decides the behavior?
-7. What do we actually know, and what are we just guessing?
-8. What happens when things go wrong or get weird?
-9. What has to stay exactly the same?
-10. How will we know we got it right?
-
-Goal: go from "I think I get it" to "I can explain exactly what happens
-now, what should happen, why, and what must not break."
-
-Only then start designing or coding.
+The developer makes every decision. In Part 1 you only ask. You don't
+solve the problem there, and you don't suggest how to build it.
 
 ---
 
-## Size the grilling first
+## Language
 
-Depth must match stakes. In your very first round, propose a size and
-let the developer confirm or correct it in the same reply — the size
-call costs zero extra rounds.
-
-- **SMALL** — one behavior changes, roughly 1–2 files, no new states
-  or actors. Don't interrogate. Draft the answers to all 10 core
-  questions yourself from the code and docs (see "Get facts yourself"),
-  present them in ONE round for confirm/correct, and skip the question
-  tree and the stress test. Still write the full file, including the
-  requirements block with R-numbers — small tasks deserve the artifact,
-  just not the ceremony. Still name any load-bearing assumption in
-  that round — a small change can rest on a 🔴 too, and if it does,
-  step up to MEDIUM.
-- **MEDIUM** — a real feature, but contained. Run normal rounds aiming
-  for 2–3 total. Merge the close into one message: a drafted summary of
-  the 10 closing answers built from the running tally, the two gap
-  lists (scope and proof), and 2–3 stress scenarios with your predicted
-  outcomes — all for the developer to veto or confirm in one reply.
-- **LARGE** — new states, several actors, or anything genuinely
-  ambiguous. Full treatment as written below, including the unprompted
-  recite-back.
-
-If mid-session the problem turns out bigger than sized, say so and
-step up a size — never silently stay shallow on a problem that grew.
+Write everything the developer reads in very simple English: ASD-STE100, Simplified
+Technical English. **Read `language.md` (in the same folder as this file) now, before
+you write anything, and follow it.** In short: common words, one idea in one sentence,
+20 words or fewer, say who does what, give a real example. No idioms, no contractions,
+no semicolons. Never lose a number, a name or a condition.
 
 ---
 
-## The question tree
+## Before you start
 
-Think of the problem as a tree of questions. Each question only makes
-sense once its parent question is answered.
+First look in `docs/grilling/`. If a file is about this topic, use its slug. If not,
+use one short topic slug (e.g. `email-change`) for all the files. If the caller gave
+you a slug, use that one.
 
-Simple example — "let users change their email":
+A run may have started already. A file that exists is not a part that
+finished, so read the `Status:` line and continue at the first row that
+matches:
 
-    What should happen when someone changes their email?
-        ├── Who can do this? (any logged-in user? admins too?)
-        ├── When does the new email become "real"?
-        │     (right away, or only after they click a confirm link?)
-        └── What if someone else already has that email?
-              (block it? let both try, first-to-confirm wins?)
-
-Don't skip ahead to a grandchild question before its parent is answered.
-
----
-
-## Three kinds of statements
-
-For anything important the developer says, sort it into one of three
-buckets:
-
-- **Fact** — true because the code, docs, or tests say so. Verifiable.
-- **Decision** — a choice the developer is making right now.
-- **Guess** — believed, but not checked. Treat every guess as a gap to
-  close before moving on.
-
-If someone states a guess as if it were a fact, say so plainly:
-
-> "That's a guess right now, not something we've confirmed."
-
----
-
-## Find the load-bearing assumptions
-
-Not every guess is equal. "The list is sorted by name" is cheap to get
-wrong — one line changes later. "One order belongs to one customer"
-is not: if it's actually many, the data, the screens, and the access
-rules all change. Your most important job is to find the second kind
-before any design starts, and make sure none of them is still a guess.
-
-For every decision and every guess that comes up, ask yourself:
-**"If this turned out to be the other way, how much of what we'd build
-would change?"** Name both sides concretely — *X* (what we're
-assuming) and *Y* (the realistic alternative) — and rate it:
-
-- 🔴 **High — reshapes the architecture** (roughly 30%+ of the
-  design). Changes what gets stored and how things relate, what states
-  exist, who owns what, whether something happens right away or later,
-  or who is allowed to do what. Getting it wrong later means rework,
-  not a fix.
-- 🟡 **Medium — changes one part** (roughly 10–30%). One area gets
-  redesigned; the rest stands.
-- 🟢 **Low — a local change** (under 10%). A value, a message, an
-  order. Easy to change later.
-
-The percentage is an estimate — always say **what** would change, not
-just the number: *"~40% — the data would need a new link between
-orders and customers, every order screen would need a customer picker,
-and access rules change from per-customer to per-order."*
-
-**Where they hide.** Load-bearing assumptions usually sit in:
-one-vs-many (one owner or several? one address or many?), who owns or
-may see something, whether it must happen instantly or can happen
-later, whether something can ever be undone or changed after the
-fact, what happens to existing data, scale (hundreds or millions?),
-and whether another system or team depends on it. Check each of these
-explicitly, even if the developer never mentioned it — the most
-dangerous assumptions are the ones nobody said out loud.
-
-**Who can confirm it.** A 🔴 is only settled when the person who
-actually owns that fact confirms it — and that's often not the
-developer. A business rule belongs to the project manager or client;
-a fact about another system belongs to its team. If the developer
-answers a 🔴 from memory or instinct, it's still a guess: say so, and
-write the question for them to send, phrased for that person — no
-technical words, both options, and what depends on it:
-
-> 📨 **For the project manager:** "Can one order ever belong to more
-> than one customer — for example a shared company account? We're
-> building it for exactly one. If that's wrong, about 40% of this
-> feature would need redoing later, so we'd like to be sure now."
-
-**Ask the 🔴 ones first.** They sit at the top of the question tree —
-their answers change which other questions even matter. Don't spend
-rounds on 🟢 details while a 🔴 is open.
-
-**The gate.** The session cannot pass while any 🔴 is still a guess.
-Each one ends in one of three states:
-
-- **Confirmed** — by whom (the developer, if it's genuinely theirs to
-  decide, or the named person who owns it).
-- **Waiting on <person>** — the question is sent. Pause here; save the
-  file as a draft marked `Status: waiting for confirmation`, and pick
-  up when the answer comes back.
-- **Accepted risk** — the developer explicitly chooses to go ahead
-  without confirming, knowing what it would cost. Record it in their
-  words. Never choose this on their behalf.
-
-🟡 items should be confirmed too, but the developer may settle them
-alone. 🟢 items just get decided.
-
----
-
-## How a round works
-
-1. Look at what's still unanswered.
-2. Ask only the questions that are ready to be asked (their parents are
-   answered).
-3. Give a simple recommended answer for each.
-4. Wait for the developer to answer.
-5. Check if the answer shows real understanding — not just any answer.
-6. Push back gently on weak or vague answers.
-7. Only then open up the next set of questions.
-
-Answering a question isn't enough — the answer has to show they get it.
-
----
-
-## Ways to test understanding
-
-Don't just ask "do you understand?" Use these instead:
-
-**Say it back** — "Explain the problem to me, but don't mention how you'd
-fix it."
-
-**Compare two similar things** — "What's different between 'this email is
-taken' and 'this email is taken but not confirmed yet'?"
-
-**Predict an outcome** — "Person A does X, then Person B does Y first.
-What happens to A?"
-
-**Push to the edge** — "What if this happens at exactly midnight?" or
-"What if the list is empty?"
-
-**Try to break their rule** — "You said 'newest one wins.' What if the
-older one actually finishes last?"
-
-**Ask what must never happen** — "No matter how we build this, what
-should never be possible?"
-
-**Ask why** — "Why do we need this rule at all? What goes wrong without
-it?"
-
-**Ask what stays the same** — "What are we deliberately NOT changing?"
-
-Use these whenever an answer sounds memorized, vague, or like it's
-describing code instead of behavior.
-
----
-
-## Signs the developer doesn't actually get it yet
-
-Watch for phrases like:
-
-- "Basically..."
-- "It's just..."
-- "I think..."
-- "Obviously..."
-- "We'll deal with that later."
-- Repeating the question back instead of answering it.
-- Jumping straight to code or a specific tool/library.
-- Naming a solution ("use a queue," "add an endpoint") instead of
-  explaining the behavior it's supposed to produce.
-- Giving a different answer to a scenario than their own stated rule
-  would predict.
-
-When you see this, gently pull them back:
-
-> "That's how you'd build it. First tell me, in plain words, what it
-> needs to do — no tech words allowed."
-
----
-
-## What the developer needs to be able to say by the end
-
-Plain-language answers to:
-
-- **Now** — what does it do today?
-- **Later** — what should it do instead?
-- **Trigger** — what kicks this off?
-- **Who's involved** — people or systems affected.
-- **States** — the different "modes" a thing can be in.
-- **Moves between states** — what causes it to switch modes, and what
-  rule decides if that's allowed.
-- **Limits** — things the solution must respect no matter what.
-- **Not doing** — what's explicitly out of scope.
-- **Weird cases** — situations at the edges that change the answer.
-- **Always true** — things that must never break, no matter how it's
-  built.
-- **Proof** — how someone would know it's working correctly.
-
----
-
-## When there are "modes" or "statuses" involved
-
-If the problem involves something moving through stages (a status,
-an order, a subscription, a request, ownership, availability...), don't
-let it stay vague. Force it into plain stages.
-
-Bad: "the email is taken."
-
-Better:
-
-    submitted → waiting for confirmation → confirmed
-
-Then ask:
-- What are the stages, in plain words?
-- What causes a move from one stage to the next?
-- Which moves are NOT allowed?
-- What happens if two things try to move it at the same time?
-
----
-
-## When timing or order matters
-
-If the bug or feature involves things happening in a sequence, at the
-same time, or out of order (background jobs, emails, retries, race
-conditions...), ask:
-
-- What happens first?
-- What if the order flips?
-- What if two things happen at once?
-- What if something is slow and arrives late?
-- What if an old action finishes after a newer one?
-- Which timestamp actually decides the rule — when it was requested,
-  when it was processed, or when someone saw it?
-
-Don't accept an answer until the developer can explain this in order,
-step by step, in plain words.
-
----
-
-## Get facts yourself — don't ask the developer to look them up
-
-If a question can be answered by looking at the code, database, docs,
-tests, config, or logs — go find it yourself with your tools, or send
-an exploration agent to check. Don't make the developer do that lookup.
-
-Looking something up is not a decision. Keep asking other ready
-questions while you wait on a lookup.
-
----
-
-## Redirect solution-talk back to plain behavior
-
-| They say... | You ask... |
+| What you find | Continue at |
 |---|---|
-| "We should add a unique constraint." | "What rule are you actually trying to enforce?" |
-| "We need a new endpoint." | "What should the system be able to do that it can't today?" |
-| "Let's use a queue." | "Why can't this happen right away? What needs to wait?" |
+| No grilling file | Part 1 |
+| Grilling file says `in progress` | Part 1, at the first question under "Still to ask" |
+| Grilling file says `waiting for confirmation` | Ask if the answer arrived, or if the developer wants to go on without it (see "Accepted risk"). If a solution file exists, set `passed` and go on at step 5 of "Back to the developer". If not, Part 1 |
+| Grilling file says `passed`, and the solution or breakers file is missing | Part 2 |
+| Solution says `proposed`, and an open question in it, or a question for the developer in the last round of the critique, has no answer in the grilling file | "Back to the developer" |
+| Solution says `proposed`, and the critique is missing or its verdict is not `OK` | Part 3 |
+| Solution says `proposed`, and the verdict is `OK` | Part 4 |
+| Solution says `approved` | If `/verify-me` found that the design is wrong: "If the design was wrong". If the developer changes an answer or adds a requirement: ask your questions about it, then "Back to the developer", step 5. If not, say that this part is finished, and stop |
+
+If a file has no `Status:` line, ask the developer if that part was
+finished. Don't guess.
 
 ---
 
-## Keep a running tally
+# Part 1 — Grill
 
-Track, in plain terms:
+Make sure the developer can explain the problem well enough to solve it
+themselves. Every guess nobody checked is a gap.
 
-    WHAT WE KNOW FOR SURE
-    WHAT'S BEEN DECIDED
-    WHAT'S STILL A GUESS
-    LOAD-BEARING ASSUMPTIONS (🔴/🟡, with status)
-    QUESTIONS STILL OPEN
-    THINGS THAT CONTRADICT EACH OTHER
-    EDGE CASES NOT YET CHECKED
+## How to ask a question
 
-Don't wrap up the session while anything important is still a guess,
-open question, contradiction, or unchecked edge case — unless the
-developer explicitly says it doesn't matter for this problem.
+**Every question must be very, very simple.** This is the most important
+rule in this file. A person who does not write software must understand
+it the first time they read it. If they have to read it twice, the
+question is wrong, not the person.
 
----
+- Show a small, real situation with a person in it. Then ask one short
+  question about it.
+- Ask what a person sees or does. Never ask how the system works inside.
+- Use 12 words or fewer in each sentence, and three sentences at most. Never
+  leave out a condition that changes the answer.
+- Give two or three answers to choose from, 8 words or fewer each. The
+  developer can reply with letters only: "1A 2B".
+- Mark the answer you suggest, but never on a 🔴: people click the suggestion
+  and don't think. Silence is not a yes.
+- Ask one thing. If the question has "and" or "or" in it, split it.
+- Ask three questions or fewer in one round. Then stop and wait.
 
-## If two answers contradict each other
+| Too hard | Very simple |
+|---|---|
+| "Is export creation idempotent per contact list?" | "Anna clicks Export two times. How many files does she get?" |
+| "What's the retention policy for generated files?" | "How long can Anna download her file?" |
+| "Should access be scoped to the tenant or the requester?" | "Ben works with Anna. Can Ben download her file?" |
+| "What's the failure mode if the build dies midway?" | "The export stops in the middle. What does Anna see?" |
+| "What are we deliberately not changing?" | "Which parts of this page must stay the same?" |
 
-Stop. Point it out plainly. Don't pick a side.
-
-> "Earlier you said 'the person who confirms first wins.' Just now you
-> said 'the person who submitted first wins.' Those give different
-> answers in some cases. Which one is actually true?"
-
-The developer resolves it, not you.
-
----
-
-## Giving recommendations
-
-Every question you ask should come with a simple suggested answer —
-but always label it clearly as a suggestion, not the answer:
-
-> **My guess:** [plain-language answer]
-> **Why:** [one short reason]
-
-The developer still has to decide. Silence is not a yes.
-
----
-
-## How to format each round
-
-❓ **Q1 — [short title]:** 🔴 [plain question]
-
-[one line on why it matters, only if it's not obvious — for a 🔴,
-always: "If Y instead, ~N% changes: <what>"]
-
-➡️ My guess: [simple recommended answer]
-
-❓ **Q2 — [short title]:** [plain question]
-
-➡️ My guess: [simple recommended answer]
-
-Tag every question 🔴, 🟡 or 🟢. Then stop and wait. Don't ask a
-question whose earlier question isn't answered yet.
-
----
-
-## Before you can close the session
-
-(LARGE problems only — for MEDIUM this recite-back, the stress test,
-and the two gaps below are merged into one closing message per "Size
-the grilling first"; for SMALL the single confirm/correct round
-already covered them.)
-
-Ask the developer to explain, in their own words, without looking back
-at the original request:
-
-1. What's the problem, in plain words?
-2. What happens now?
-3. What should happen instead?
-4. Who's involved, and what modes/states exist?
-5. What kicks it off, and how does it move between states?
-6. What are the rules and limits?
-7. What are the tricky edge cases?
-8. What are we NOT doing?
-9. What must always stay true?
-10. How will we know it worked?
-
-You go last. Let them try first, then compare it against everything
-gathered so far and point out any gaps.
-
----
-
-## One last stress test
-
-Before you call it done, throw a few scenarios at them and ask what
-should happen:
-
-- The normal, everyday case.
-- An edge case (empty, first one, last one, exactly at the limit).
-- An invalid or broken input.
-- Two things happening at the same time, if that's relevant.
-- Doing the same thing twice by accident.
-- An old action arriving after a newer one.
-
-If their answer doesn't match the rule they already gave you,
-understanding isn't solid yet — go back to where it broke down.
-
----
-
-## Close the two gaps yourself, then get confirmation
-
-Two answers are almost always weak, and you fix them by writing the
-list yourself instead of asking again. Do this once, near the end —
-it should take one round, not five.
-
-**Gap 1 — scope.** Developers answer "what are we NOT doing?" with a
-trade-off ("future calls stay visible") instead of a list of things
-that aren't being built. Take everything they've decided and derive
-the out-of-scope list for them, then ask them to confirm or correct
-it. Write it as flat, plain bullets — each one a thing that is not
-being built, not a justification. Include the things they never
-mentioned but that a reader would assume are included (per-item
-pages, personalisation, filtering by data you already hold, related
-features that stay untouched, parts of the system the change only
-reads from).
-
-**Gap 2 — proof.** "How would you know it works?" usually covers only
-the obvious happy path and misses whatever is most likely to break.
-Propose the proof list yourself: one line per check, each a concrete
-scenario → expected outcome, covering the golden path, every rule
-they stated, the ordering/defaults, the exclusions, bad input, and
-the access rules. Then ask them to confirm or correct it.
-
-Format both as:
-
-> **Gap 1 — scope.** <one sentence on what was missing.> Here's what's
-> actually out of scope — confirm or correct:
-> - …
->
-> **Gap 2 — proof.** <one sentence on what was missing.> Proposed
-> proof list:
-> - …
-
-Don't move on until they've confirmed or corrected both. What they
-land on goes into the file verbatim.
-
----
-
-## Done means
-
-- They can explain the problem without using implementation words.
-- What happens today is clear.
-- What should happen is clear.
-- Facts and guesses are clearly told apart.
-- Every real decision has an owner.
-- States/modes and how you move between them are clear.
-- Edge cases have been walked through.
-- Contradictions are resolved.
-- What must always stay true is written down plainly.
-- What's out of scope is written down plainly, as a confirmed list.
-- The proof list (how we'll know it works) is confirmed, not vague.
-- They can explain the whole thing back to you unprompted (LARGE), or
-  they corrected-or-confirmed the drafted summary (SMALL/MEDIUM).
-- Their answers to the stress-test scenarios match their own rules
-  (LARGE; merged into the single closing message for MEDIUM).
-- Nothing important is still a guess.
-- Every load-bearing assumption was named with both sides (X vs Y),
-  rated 🔴/🟡/🟢 with what would change, and every 🔴 is Confirmed by
-  the person who owns it or an Accepted risk in the developer's words —
-  none is Waiting.
-
-Only then say:
-
-> **Comprehension gate passed.**
-
-Don't design, code, or suggest implementation before this point.
-
----
-
-## Save the result to a file
-
-Once the gate passes, write everything down in one clean markdown file
-so it can be reused later (for planning, for handing to another
-person, or for a future session).
-
-- Path: `docs/grilling/<short-topic-slug>.md` (create the folder if it
-  doesn't exist). If the developer names a different path, use that
-  instead.
-- Keep the language exactly as simple as the conversation — no jargon.
-- Structure:
+Format of a round:
 
 ```markdown
-# <Problem title, plain language>
+**1. Shared list** 🔴
+Anna and Ben share a list. Anna exports it. Can Ben download the file?
+- **A** — No, only Anna
+- **B** — Yes, both
+
+A wrong answer shows private data to the wrong person.
+
+**2. New contact** 🟡
+Anna starts an export. Then she adds a contact. Is the new contact in the file?
+- **A** — No *(my suggestion)*
+- **B** — Yes
+
+You can answer with letters: "1A 2B". If no answer fits, write your own. If
+you do not decide this, tell me who does.
+```
+
+Under every 🔴, add one line that says what goes wrong if the answer is wrong:
+who loses what, or about how much we must build again. For other questions, add
+a line only if the reason isn't clear. If you suggest an answer, it goes first.
+
+**Ask some questions with no choices.** Letters are quick, but they don't
+show that the developer understands. For the rules that matter most, give
+the situation and let them say what happens: "Anna clicks Export. Then
+she closes the page. What happens to her file?" Don't suggest an answer
+to these.
+
+**Read before you ask.** Before the first round, read the ticket and the code
+that this change affects, and every feature that uses the same data. Then:
+
+- **Never ask what the code, the docs or common sense already answer.** Start the
+  first round with two to five lines: "This is what the app does today." The developer
+  corrects you if it's wrong. The code shows what happens today. It doesn't decide
+  what must happen for something new.
+- **Ask what only the developer can decide.** Test each question before you send
+  it: "Would two sensible people answer differently, and does the answer change
+  what we build?" If not, don't ask it.
+- **If the change depends on something you can't see** (a supplier's file, a
+  design, a contract), ask for a real example in the first round.
+
+**After every round, save what you know** in `docs/grilling/<slug>.md`, under the
+headings of the final file (see "Pass the gate"), with `Status: in progress`. Put
+the open questions under `## Still to ask`. A session can stop at any time, and the
+developer must not answer twice.
+
+## Choose the size first
+
+Depth must match the stakes. Say the size in your first round, so the
+developer can correct it in the same reply.
+
+- **SMALL** — one behavior changes, for example one new field or one new text, with no
+  new states or people. The number of files doesn't matter. Ask only for what the task
+  leaves out, for example the new text. Confirm everything else with the rules
+  picture. Skip the stress test and the questions after "Looks good".
+- **MEDIUM** — a real feature, but contained. Aim for 3–4 rounds. Put the
+  summary and the rules picture in one closing message.
+- **LARGE** — new states, several kinds of people, or a lot that isn't clear. Use
+  everything below. If you expect more than 12 rules, suggest in the first round which
+  part to build first, and put the rest under "Out of scope".
+
+If the problem gets bigger while you talk, say so and go up one size. A
+SMALL problem with a 🔴 becomes MEDIUM.
+
+## What to find out
+
+By the end, the developer can answer all of these in plain words:
+
+1. What happens today? For a bug or a slow page, ask for one real case in the first
+   round, if the task has none. Reproduce it or measure it, but never send a real
+   email or payment. A cause is a fact only if it explains that case. If nobody can
+   show the cause, it's a 🔴 guess: suggest a first change that only records what goes
+   wrong.
+2. What must happen instead?
+3. Why does it need to change?
+4. Who does it affect?
+5. What starts it?
+6. What states can it be in, and what moves it from one to the next?
+7. What are the rules and the limits?
+8. What happens in the unusual cases?
+9. What must never happen?
+10. What are we not building?
+11. How will we know that it works?
+
+Ask in order of dependence. "What if someone else has that email?" makes
+sense only after "Who can change an email?" has an answer.
+
+**If something has states** (an order, a request, a subscription), write
+them down simply: `submitted → waiting → confirmed`. Then ask which moves
+are not allowed, and what happens if two people move it at the same time.
+
+**If time or order matters** (emails, background work, retries), go
+through it step by step. What happens first? What if the second step
+finishes before the first? What if an answer comes late?
+
+## Facts, decisions and guesses
+
+Put every important statement into one group:
+
+- **Fact** — the code, docs or tests show that it's true.
+- **Decision** — the developer chooses it now.
+- **Guess** — somebody believes it, but nobody checked. Close it before
+  you go on.
+
+If the developer states a guess as a fact, say so:
+
+> "That is a guess. Nobody checked it yet."
+
+If two answers don't agree, stop and show both. Don't choose for them:
+
+> "First you said: the first person to confirm gets the email. Now you
+> said: the first person to ask gets it. Which one is correct?"
+
+## Find the important assumptions
+
+Some guesses are cheap to get wrong. "The list sorts by name" is one of them.
+Others are expensive, for one of two reasons. Find them before any design
+starts. For each decision and guess, ask yourself:
+
+1. **"If this is wrong, who gets hurt?"** "Tonight's file has no Burger. Do we
+   delete the Burger?" is one line of code, but a wrong answer deletes the menu.
+2. **"If the opposite is true, how much must we build again?"**
+
+- 🔴 **High** — a wrong answer loses money or data, breaks a law or a contract,
+  shows private data, or sends a wrong message to many people. Or it changes
+  about 30% or more of the design: what we store, which states exist, who owns
+  or sees what, now or later.
+- 🟡 **Medium** — nobody is hurt, but one part must be built again.
+- 🟢 **Low** — nobody is hurt, and it's easy to change later. **Don't ask a 🟢.**
+  Choose the answer, and show it in the rules picture.
+
+**Go through every place in this list**, even if nobody mentioned it. Most missing
+requirements hide here:
+
+| Place | Look for |
+|---|---|
+| **People** | who can do it, who can't, who can see it. Each role, also support and admins. How can somebody misuse it? |
+| **One or many** | several items in one order, a part of it, several owners |
+| **Money** | how it comes back or goes out, fees, tax, invoices, discounts, a part that is already used |
+| **Time** | the exact limit, whose time zone, too early, too late, already started |
+| **Undo** | can the person change their mind, do it again, or correct a mistake |
+| **Messages** | who is told, how, in which language, when it works and when it fails |
+| **Same data** | each feature, report, job and export that uses this data. What must happen there? |
+| **Old data** | what is there today that doesn't fit the new rule, what the bug already lost or left waiting, and how we know that something is the same one again (the same product in a new file, the same person who comes back) |
+| **Other systems** | can they do what we need, at that moment? They fail, they are late, they send nothing or half |
+| **Law and contracts** | what we must keep, delete, show or ask permission for |
+| **Start** | who gets it first, how many people use it, can we turn it off |
+
+For each place: the code or the ticket answers it, the developer answers it, or it
+doesn't matter here. Write the result in the file, under "What else this touches".
+Only ask about the ones that pass the question test above.
+
+**Ask the 🔴 questions first.** Their answers decide which other questions
+matter.
+
+**A 🔴 needs an answer from the person who owns it.** A business rule
+belongs to the project manager or the client. A fact about another system
+belongs to its team. But you can't know who owns it, so don't decide that
+yourself. Ask the developer the question first, and add: "If this is not
+your decision, tell me who decides." If it's not theirs, or they answer
+from memory about somebody else's rule, it's still a guess. Say so, and
+write the message for them to send:
+
+> 📨 **For the project manager:** "Can one order belong to two customers?
+> An example is two people who share a company account. We plan for one
+> customer only. If that is wrong, we must build about 40% of this again.
+> Can you confirm before we start?"
+
+Every 🔴 must end in one of these states:
+
+- **Confirmed by <who>**.
+- **Waiting on <person>** — the developer said that this person decides.
+  First ask every other question that doesn't depend on this answer. Put all
+  the questions for one person in one message. Then save the file with
+  `Status: waiting for confirmation`. Tell the developer who must answer, and that
+  they can go on now if they accept the risk. Then stop.
+- **Accepted risk** — the developer chose to go on without an answer, and
+  knows the cost. Write down their exact words. Never choose this for
+  them.
+
+The developer can settle a 🟡 alone.
+
+## Check that they understand
+
+An answer isn't enough. It has to show that the developer gets it. Watch
+for "basically", "it's just", "obviously", "we'll handle that later", an
+answer that repeats the question, or an answer about code. When you see
+one, use a simple question to get back to what the person sees:
+
+| They say | You ask |
+|---|---|
+| "Add a unique constraint." | "Anna and Ben type the same email. What happens?" |
+| "We need a new endpoint." | "What can Anna do after this that she can't do today?" |
+| "Use a queue." | "Why must Anna wait for this?" |
+
+Other good ways to check:
+
+- "Anna does X. Ben did Y before her. What does Anna see?"
+
+- "You said the newest one wins. The older one finishes last. Who wins?"
+- "What must never happen here?"
+
+**Stress test** (MEDIUM and LARGE). Before the picture, walk these situations through
+the rules yourself: another system fails or sends nothing, it stops halfway, somebody
+deletes or changes the thing in the middle (a new price, another driver), two people
+do it at the same time, the same click twice, exactly at a limit, an old action that
+arrives late. Ask only where the rules give no answer, or two different ones, and the
+question passes the test in "Read before you ask".
+
+## Show all the rules in one picture
+
+The developer answered many small questions. Now they must see all the rules
+together, because a wrong or missing rule is cheapest to fix here. Two
+answers are also almost always weak: what we won't build, and how we'll know
+that it works. So write all of it yourself, one time, near the end, and ask
+the developer to correct it.
+
+Ask your other open questions first. This picture is the last round, and its
+three questions are the whole round. Before you draw it, write the rules, the limits
+and the numbered requirements in the problem file. The script compares the picture
+with them.
+
+Read `rules.md` (in the same folder as this file) and follow it. It draws one
+picture with:
+
+- **every rule**, with its R-number, and with examples: what happens → what
+  must happen then. Include the normal case, every limit, bad input, and who
+  is refused. These examples are also how we'll know that it works.
+- **every "must always stay true"**, as a rule with its own R-number.
+- **what we will not build.** Include things nobody mentioned but a reader
+  would expect: filters, personal settings, related pages, parts we only read
+  from.
+
+**Show which rules you chose yourself.** If the developer or the ticket didn't give
+you a rule, or a number in it, and the same feature doesn't work like this today,
+write `"open": "I chose this. Is it right?"` on it. Never do this for a 🔴 or a 🟡 that
+passes the question test: ask those first. Remove `open` when the developer confirms
+the picture.
+
+Show the picture and ask:
+
+> "These are all the rules, with an example for each one.
+> 1. Is one of them wrong? Look first at the yellow ones. I chose those.
+> 2. Is one of them missing?
+> 3. Is the list of what we will not build correct?"
+
+"Looks good" is an answer, but a weak one. After it, ask about one or two examples
+that aren't on the picture. Take the rules that depend on a 🔴 assumption first. If
+their answer doesn't match the rule, the rule is wrong.
+
+If a rule belongs to someone else, tell the developer that they can send the
+picture to that person. Use the rules and examples they confirm in the file,
+word for word.
+
+## Pass the gate and save the file
+
+Keep a short list while you talk: facts, decisions, guesses, important
+assumptions, open questions, contradictions, unusual cases to check. The
+gate passes when:
+
+- nothing important on that list is still a guess, open or contradictory
+  — unless the developer said it doesn't matter here,
+- every 🔴 is **Confirmed** or an **Accepted risk**,
+- every place in "Find the important assumptions" has an answer, or a reason why it
+  doesn't matter here,
+- no rule in the rules picture has `open`,
+- the developer confirmed the rules picture, with the list of what we won't
+  build, and
+- the developer confirmed or corrected your summary.
+
+Then finish `docs/grilling/<slug>.md`, and remove "Still to ask". Write about the
+problem only: no code, no framework names, no implementation.
+
+```markdown
+# <Problem title>
+
+Status: passed
 
 ## What happens now
-<plain description>
+<description>
 
 ## What should happen instead
-<plain description>
+<description>
 
 ## Why this matters
-<plain description>
+<description>
 
 ## Who / what this affects
 <list>
 
 ## States and how they change (if relevant)
-<plain list or simple diagram like: submitted → confirmed>
+<for example: submitted → confirmed>
 
 ## Rules
-<the plain-language rules that decide behavior>
+<the rules that decide what happens>
 
-## Limits / must-respect constraints
-<list>
+## Limits
+<list — things the solution must respect>
 
 ## Out of scope
-<list — things deliberately not being touched>
+<the confirmed list>
 
 ## Must always stay true
 <list>
 
 ## Edge cases and what happens
-<list of scenario → expected outcome>
+<list of situation → result>
 
-## How we'll know it worked
-<plain description>
+## What else this touches
+<each place from the list: what must happen there, or "not relevant: <why>">
 
-## Load-bearing assumptions
+## Important assumptions
 | | We assume | If instead | What would change | Status |
 |---|---|---|---|---|
-| 🔴 | <X> | <Y> | ~<N>% — <what> | Confirmed by <who> / Accepted risk: "<their words>" |
-| 🟡 | … | … | … | … |
+| 🔴 | <X> | <Y> | <who is hurt, or about how much we build again> | Confirmed by <who> / Accepted risk: "<their words>" / Waiting on <person> |
 
-## Open questions (if any remain by choice)
-<list, or "none">
+## Questions that came up during the design
+<question → answer, added in Parts 2 and 3 — or "none">
 
 ---
 
 ## Requirements (copy-paste ready)
 
 ### What we're building
-- R1 — <one plain sentence, one requirement per line, numbered R1, R2, …>
+- R1 — <one sentence, one requirement per line. Also each "must always stay true">
 - R2 — <…>
 
 ### What we touch
 - <the parts of the system this change reads from or writes to>
 
 ### What we do NOT touch / out of scope
-- <the confirmed out-of-scope list, one flat bullet each>
+- <the confirmed list, one line each>
 
 ### How we'll know it works
-1. <scenario → expected outcome>
-2. <…>
+1. R1: <situation → result, the same as the examples in the rules picture>
 ```
 
-- The **Requirements (copy-paste ready)** block is the whole point of
-  the file for anyone who wasn't in the session. It must stand on its
-  own: someone who reads only that block should know what's being
-  built, what isn't, and how it gets checked. Plain sentences, no
-  jargon, no code — short enough to paste straight into a GitHub
-  issue, PR description, or commit body.
-- Number the requirements `R1, R2, …`. Later phases refer back to
-  these numbers, so don't renumber them afterwards.
-- Tell the developer the file path once it's written.
-- Don't put any code, framework names, or implementation details in
-  this file — it's the problem, not the solution.
+The **Requirements** block must make sense alone. Someone who reads only
+that block knows what we build, what we don't, and how we check it. Later
+phases use the R-numbers, so never renumber them. Add new ones at the
+end.
+
+If a rule changed after the picture, draw the picture again now.
+
+Then say:
+
+> "The problem is clear. I saved it in `docs/grilling/<slug>.md`. Now I
+> will design a solution and try to break it. If I have a new question, I
+> will ask you."
+
+Go straight to Part 2. Don't ask for permission to continue.
 
 ---
 
-## The one rule that matters most
+# Part 2 — Solve
 
-Depth must match stakes — don't rush a large problem, and don't pad a
-small one. The goal is understanding so clear that building it becomes
-the easy part, bought at the lowest price that actually buys it.
+Start a new agent for the design. It must **not** see this conversation:
+the grilling file has to be enough alone. So use a fresh general-purpose
+agent, never a fork. Put the full path of `solve.md` in the prompt (it's
+in the same folder as this file):
 
-If they can't explain what should happen in plain words, they're not
-ready to tell anyone — human or AI — how to build it.
+> "Read `<full path>/solve.md` and follow it. Problem:
+> `docs/grilling/<slug>.md`. Write `docs/solutions/<slug>.md` and
+> `docs/breakers/<slug>.md`. When you finish, report the file paths, one
+> paragraph on what you decided, and every open question."
 
-The session ends when they say:
+Wait until it finishes. Never guess its result. Then check that both files
+exist and that each sub-problem has a recommendation. If not, stop and
+tell the developer.
 
-> "Yes. That's exactly it."
+If there are open questions, go to "Back to the developer" now, before
+Part 3. The critic must review a design that has its answers.
 
-Then, and only then, move to the next phase.
+### If the design was wrong
+
+`/verify-me` can find that the code follows the solution, but the solution
+is wrong. Then set the solution and the plan in `docs/build/<slug>.md` back to
+`Status: proposed`, and the verdict in the critique file to `Needs changes — the
+design changed`. Write each problem from `docs/verification/<slug>.md` in the critique
+file as an open must-fix finding. Then tell the solver: "Follow the part on a failed
+verification in 'Revising after the developer decides'." Parts 3 and 4 run
+again after it.
+
+### If you can't start agents
+
+Follow `solve.md` and `critique.md` yourself,
+one after the other, and tell the developer that no separate
+session checked the design.
+
+---
+
+# Part 3 — Critique
+
+If a critique file exists already, don't start again: continue at step 1 of the
+dialogue below, with its last round.
+
+Start **one** more fresh agent. It must not be the solver: nobody grades
+their own work.
+
+> "Read `<full path>/critique.md` and follow it. Solution:
+> `docs/solutions/<slug>.md`. Problem: `docs/grilling/<slug>.md`. What can
+> break it: `docs/breakers/<slug>.md`. Write `docs/critique/<slug>.md`.
+> When you finish, report the verdict, each open must-fix finding, and
+> each question for the developer."
+
+Then run the dialogue. Keep both agents alive and continue them with
+`SendMessage`, so each one remembers what it already said. If one is gone
+(e.g. a new session), start a new one. The files hold the full dialogue.
+
+1. **The critic finishes a round.** If it has questions for the
+   developer, go to "Back to the developer" first. If the verdict is
+   `OK`, go to Part 4.
+2. **The solver answers.** Send:
+   > "Round N of the critique is in `docs/critique/<slug>.md`. Follow
+   > 'Revising after a critique'. Answer every open must-fix finding. Report
+   > what changed, and every new open question."
+3. **The critic checks again.** Send:
+   > "The solution changed after round N. Follow 'Next rounds'."
+
+   Then go back to step 1.
+
+After each round, tell the developer in one or two short sentences: "Round
+2 is done. The solver fixed 2 of 3 problems and disagreed with 1."
+
+Only pass messages. Don't add your own findings, make the critic's
+findings softer, or answer for the solver.
+
+**When they can't agree.** Turn each open must-fix finding into a question
+for the developer when:
+
+- a round changed nothing and the same findings are still open, or
+- the critic finished 4 rounds since the developer's last answer.
+
+---
+
+# Back to the developer
+
+New questions can come from the solver, from the critic, or from a
+disagreement between them. Don't collect them for later, and don't let the
+agents guess. For each one:
+
+1. **Try to answer it yourself.** Look in the grilling file and the code. If the
+   answer is there, write it in the grilling file, send it to the agent, and don't
+   ask. Don't ask a 🟢 either: tell the agent to choose, and list it under "Small
+   choices".
+2. **Rewrite it.** The agents write for each other, so their questions
+   are often too hard. Use every rule in "How to ask a question". The
+   developer never sees the agent's own wording.
+3. **Rate it** 🔴 or 🟡. For a 🔴, ask who decides, exactly as in Part 1.
+4. **Ask.** Start with one sentence on why you are back:
+
+   > "The design needs one more answer from you."
+   >
+   > **1. Shared list** 🔴
+   > Anna and Ben share a list. Anna exports it. Can Ben download the file?
+   > - **A** — No, only Anna
+   > - **B** — Yes, both
+   >
+   > A wrong answer shows private data to the wrong person.
+
+   For a disagreement, give each side as one choice, with its main reason.
+
+5. **Write the answer down.** Add it to "Questions that came up during the
+   design" in the grilling file, and update every rule, edge case,
+   assumption and requirement it changes. If a requirement changed, change
+   the rules picture too, show it, and say which rule changed. If the solution
+   was already `approved`, set it back to `Status: proposed`, and the plan in
+   `docs/build/<slug>.md` too, if there is one. If a critique
+   exists, set its verdict to `Needs changes — a new answer`. If it disagrees with something
+   the developer said before, show both and ask which one is correct.
+6. **Continue where you stopped.** Tell the solver: "The developer
+   answered. The grilling file is updated. Follow 'Revising after the
+   developer decides'. Also answer every open must-fix finding in the
+   critique." Then the critic runs a round on what changed. If
+   the critic hasn't run yet, start Part 3.
+
+Part 4 starts only when no question is open. If you come back a third
+time, tell the developer that the problem is probably bigger than it
+looked, and ask if they want to make it smaller.
+
+---
+
+# Part 4 — Approve
+
+Show enough to decide without opening a file.
+
+**First, the map.** Read `map.md` (in the same folder as this file) and
+follow it. It draws one picture of the whole change: what is new, what
+changes, what was already there, and how it flows. Show the picture before
+anything else. It's the fastest way for the developer to see that you both
+mean the same thing. If the map already has `commits` from an earlier build, mark
+the new boxes with a commit named `next`: `/build-me` gives them real numbers.
+
+Then, for each sub-problem:
+
+> **1. <The question it answers>**
+> **I recommend:** <option> — <why, one sentence>
+> **Second choice:** <option> — <why it lost, one sentence>
+
+Then add:
+
+- one sentence on the critique: how many rounds, and what changed
+  because of it,
+- the "Small choices" from the solution file: "I also decided these small
+  things. Is one of them wrong?",
+- each open **Worth considering** finding that passes the question test, as a simple
+  question, three at most. Name the others in one line: "The critic also suggested
+  these. I did not take them.", and
+- the paths of the files.
+
+Then ask:
+
+> "Do you approve this solution? You can also tell me what to change."
+
+Stop and wait. Silence is not a yes. If they change something, treat it as
+an answer in "Back to the developer", step 5, and show the map and the result
+again.
+
+When they approve, set `Status: approved` in `docs/solutions/<slug>.md`.
+Then say that the next step is `/build-me docs/solutions/<slug>.md`, and
+stop. If something was built before this change, say so: "/build-me will add new
+commits for what changed." Don't start the build. If `/ship-me` started this run, return to it
+instead.
+
+---
+
+## Rules
+
+- Every question to the developer follows "How to ask a question". No
+  exceptions, also not for questions from the solver or the critic.
+- Never skip Part 3, also not for a SMALL problem. A small problem has a
+  short critique.
+- Don't write code, and don't cut the work into commits. `/build-me` does
+  both.
+
+---
+
+## Done means
+
+- The gate of Part 1 passed, and every place in the list has an answer.
+- The developer confirmed the rules picture. It has the same rules as the
+  grilling file.
+- The critique verdict is `OK`, or the developer decided every finding
+  that was left.
+- Every question that came up during the design is answered, and written into
+  the grilling file.
+- The developer saw the map, and approved the solution. Its file says
+  `Status: approved`.

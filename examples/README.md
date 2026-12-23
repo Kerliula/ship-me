@@ -1,40 +1,37 @@
-# Examples
+# Example: export of a big contact list
 
-One feature carried through the whole pipeline, so you can see what each
-phase actually produces before you run it on your own work.
+A person exports a big contact list, and the export never finishes. These files show the
+change from the first questions to the last check.
 
-> **These are illustrative, not a transcript.** They're written to match
-> each skill's output format exactly, using a realistic feature, so the
-> shape and level of detail are accurate. They aren't a redacted log of
-> one real session.
+This is an illustration, not a log of a real session. The format, the language and the
+level of detail are the same as in a real run.
 
-## export-timeout
-
-*"Exporting a big contact list never finishes."* A slow CSV export that
-times out on exactly the accounts with the most data.
-
-| | Phase | What to look at |
+| File | From | What it shows |
 |---|---|---|
-| [1-grilling.md](export-timeout/1-grilling.md) | `/grill-me` | The **Out of scope** list and the copy-paste **Requirements** block at the bottom. R1–R6 are set here, and every later phase refers back to those numbers. |
-| [2-solutions.md](export-timeout/2-solutions.md) | `/solve-me` | Four genuinely different options for the main sub-problem, each with a real cost — and one (streaming) rejected because it breaks a rule from phase 1, not because it's unpopular. No framework names anywhere. |
-| [3-build.md](export-timeout/3-build.md) | `/build-me` | Five commits, each naming the sub-problem it comes from, the option it builds, and the R-numbers it serves. This is the plan you approve *before* any code is written — except `Touches:` and `Unplanned:`, which get written back afterwards. |
-| [4-verification.md](export-timeout/4-verification.md) | `/verify-me` | Eleven real requests against a running app, a coverage table where every R-number is accounted for, and **one requirement that failed**. |
+| [1-grilling.md](export-timeout/1-grilling.md) | `/grill-me` | The problem, the agreed rules, the important assumptions, and the requirements R1 to R6 |
+| [Rules picture](export-timeout/rules/export-timeout-agreed.svg) | `/grill-me` | The same requirements with examples, for the developer to confirm |
+| [2-solutions.md](export-timeout/2-solutions.md) | `/grill-me` | The options for each part, their costs, and the choice |
+| [3-breakers.md](export-timeout/3-breakers.md) | `/grill-me` | Eight cases that can break the design |
+| [4-critique.md](export-timeout/4-critique.md) | `/grill-me` | What the second agent found: one mistake, and one question for the developer |
+| [Map](export-timeout/map/export-timeout.svg) | `/grill-me` | The whole change in one picture |
+| [5-build.md](export-timeout/5-build.md) | `/build-me` | The plan: five commits, and one fix after the check |
+| [5-build-commit-2.md](export-timeout/5-build-commit-2.md) | `/build-me` | The report after a commit, with [the map](export-timeout/map/export-timeout-commit-2.svg) |
+| [6-verification.md](export-timeout/6-verification.md) | `/verify-me` | 15 checks in the running app. R5 failed in the first run |
+| [Rules picture with results](export-timeout/rules/export-timeout-run-1.svg) | `/verify-me` | What the app really did, after the first run |
 
-The most useful part is probably R5 in phase 4. The expiry check was
-written into the commit plan, landed in the wrong place, looked correct
-from the UI, and got caught only because something hit the download
-endpoint directly with an aged record. `/verify-me` reports it and stops
-— it doesn't fix it, and it doesn't write the tests it just listed.
+## Two things to look at
 
-Then read commit 5's `Unplanned:` block in phase 3 — *"put the 24-hour
-window check on the query that lists exports"*. That is the same bug,
-written down by `/build-me` one phase before anyone knew it was a bug.
-Nobody approved it; it was decided while the code was being written. That
-is exactly why `Unplanned:` exists at all.
+**A question that came back.** The second agent read the code and saw that two people can
+share a contact list. The requirements did not say who can download the file then. The
+question went to the developer, and the answer changed R4.
 
-## Adding your own
+**A requirement that failed.** The app must refuse a download after 24 hours. `/build-me`
+put this check in the wrong place, and the page looked right. `/verify-me` opened an old
+link directly, and got the file. The first line under `Unplanned:` in commit 5 shows the
+decision that caused it.
 
-If you run the pipeline on something and the output is shareable, a PR
-adding it here is welcome. Scrub real hostnames, account ids, tokens, and
-customer data first — `/verify-me` output in particular contains real
-request and response bodies from whatever app you pointed it at.
+## Add your own
+
+Pull requests with other examples are welcome. First remove real hostnames, account
+numbers, tokens and customer data. `/verify-me` reports contain real requests and
+responses.

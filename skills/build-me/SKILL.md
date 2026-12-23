@@ -2,18 +2,17 @@
 name: build-me
 description: >
   Implement a solution write-up (typically the markdown file produced by
-  /solve-me) in this Laravel project, following existing project patterns
+  /grill-me) in this Laravel project, following existing project patterns
   and Laravel best practices. Cuts the work into commits itself, writes
   the commit plan to docs/build/<slug>.md, and gets the developer's
-  approval before writing any code. Then builds one commit at a time,
-  saying up front and afterwards why that commit is needed and which
-  numbered requirement it serves, and stopping after each one for the
-  developer to review and edit. Every piece of new logic gets a one-line
-  plain-language comment saying why it's there — meant to be deleted
-  once reviewed. Suggests a commit message
-  after each commit. Always implements the option the developer already
-  picked in the /solve-me file — never a different one. Use after
-  /solve-me, when it's time to actually write code.
+  approval before writing any code. Then builds one commit at a time and
+  stops after each one with a short report: a picture that shows which
+  part is built now, what changed for a person, and the few lines worth
+  reading, with the reason for each. Puts no explanation comments in the
+  code. Suggests a commit message after each commit. Always implements
+  the option the developer already approved in the solution file — never
+  a different one. Also fixes the problems that /verify-me found. Use
+  after /grill-me, when it's time to actually write code.
 ---
 
 # Build Me — Implement, One Commit at a Time
@@ -23,11 +22,22 @@ The thinking is done. Don't redesign it — build it.
 
 ---
 
+## Language
+
+Write everything the developer reads in very simple English: ASD-STE100,
+Simplified Technical English. **Read `language.md` in the `grill-me` skill's folder
+(next to this skill's folder) now, before you write anything, and follow it.** In
+short: common words, one idea in one sentence, 20 words or fewer, say who does
+what, give a real example. No idioms, no contractions, no semicolons. Never lose a
+number, a name or a condition.
+
+---
+
 ## Input
 
 You need a solution write-up before starting. Accept it as:
 
-- A path to a markdown file (typically the file `/solve-me` produced at
+- A path to a markdown file (typically the file `/grill-me` produced at
   `docs/solutions/<topic>.md`), or
 - The solution details pasted directly into the conversation.
 
@@ -35,17 +45,32 @@ Also read the matching problem write-up (`docs/grilling/<topic>.md`)
 if it exists — that's where the numbered requirements (R1, R2, …) and
 the out-of-scope list live. You need them to explain why each commit
 exists and to avoid building something that was explicitly ruled out.
+And read `docs/breakers/<topic>.md` if it exists: every case in it has to
+be handled by some commit.
 
 If you don't have one, ask for it. Don't invent a solution yourself —
-that's what `/grill-me` and `/solve-me` are for. If the write-up looks
+that's what `/grill-me` is for. If the write-up looks
 thin, contradictory, missing a clear recommendation for a sub-problem, or
-lists anything under "Open trade-offs", stop and say so instead of
-guessing — ask the developer to rule on each open trade-off before
-writing the plan.
+lists an item under "Open questions" with no `→ Decided:` line, stop and
+say so instead of guessing — ask the developer to answer each one before
+writing the plan, and add their answer as that line. An item that
+already has one is settled. Don't ask again.
+
+**Is `/grill-me` finished?** If there is a grilling file and it doesn't say `passed`, or
+there is a critique and its verdict isn't `OK`, stop and say so.
+
+**If `docs/build/<topic>.md` exists**, don't write a new plan. Look at the `Status:` at
+its top:
+
+- `proposed`: compare it with the solution, which may be newer. Follow "When the
+  solution changed after the build started". Nothing gets built before the developer
+  approves the plan.
+- `approved`: continue at the first commit or fix that isn't `approved`. A fix that says
+  `proposed` needs approval first.
 
 **Use the option that was already picked.** Every sub-problem in the
-solve-me file has a line like `**Recommended: Option B**`. That's the
-default — the developer ratifies it at ship-me's solution gate or,
+solution file has a line like `**Recommended: Option B**`. That's the
+default — the developer approved it at the end of `/grill-me` or,
 failing that, when they approve this commit plan. Build that one, not
 the one you personally think is best. If you genuinely believe a
 different option would be better, say so out loud and wait for a
@@ -71,11 +96,11 @@ covers the case.
 
 ## Step 2 — Cut the work into commits, write the plan down, get it approved
 
-Deciding the commit boundaries is **this phase's job** — `/solve-me`
+Deciding the commit boundaries is **this phase's job** — `/grill-me`
 deliberately doesn't do it. Its sub-problems are units of thinking; you turn
 them into units of committing, against the real codebase.
 
-Use the sub-problems from the solve-me file as your starting point — don't
+Use the sub-problems from the solution file as your starting point — don't
 re-split the problem itself. Commit order follows the sub-problem order —
 commit 1 comes from sub-problem 1, and so on. Use the "How the sub-problems fit
 together" section only to sanity-check that this order is buildable;
@@ -84,25 +109,34 @@ reorder. A sub-problem may be split into several commits (1a, 1b), but
 sub-problems are never resequenced.
 
 Keep commits small: one commit should be reviewable in a few minutes,
-and should leave the app in a working state.
+and should leave the app in a working state. Aim for 200 changed lines and
+10 files or fewer, without generated files. People find clearly fewer problems
+above 400 lines, so 400 is the limit. If a commit grows past it while you build,
+stop and split it (2a, 2b).
 
 Write the plan to `docs/build/<same-slug>.md` (create the folder if
-needed), then show it in the conversation. If no ship-me solution gate
-happened before this (a hand-run pipeline), say above the plan that
+needed), then show it in the conversation. If the solution file doesn't
+say `Status: approved`, say above the plan that
 approving it also ratifies the option picks listed under **Builds:**.
+Once they approve, set `Status: approved` in the solution file.
 
 ```markdown
 # Commit plan — <topic>
 
+Status: proposed
+
 Solution: docs/solutions/<slug>.md
 Problem:  docs/grilling/<slug>.md
+Map:      docs/map/<slug>.json
 
 ## Commit 1 — <short imperative title>
+- **Status:** planned
 - **From:** sub-problem 1 of the solution
 - **Builds:** Option <X> of sub-problem 1 — <one-line reason it won>
 - **Serves:** R2, R5
 - **Handles:** B1, B4 <the cases from docs/breakers/<slug>.md this
   commit makes safe>
+- **On the map:** <the titles of the boxes it builds>
 - **Why we need it:** <one or two plain sentences, straight from the
   requirement — what the app can't do without this>
 - **Touches:** <files / areas — prose is fine here; this line gets
@@ -113,122 +147,44 @@ Problem:  docs/grilling/<slug>.md
 ## Commit 2 — …
 ```
 
-The plan is also the only durable record of what happened, so two of
+The plan is also the only durable record of what happened, so three of
 those lines get rewritten later rather than staying as they were
-approved — see Step 4.
+approved — see Step 4. `Status:` goes `planned` → `built` (code written,
+waiting for review) → `approved` (the developer said yes). A session that
+picks this build up later relies on it to know where to continue.
 
-### Draw the big picture
+### Put the commits on the map
 
-Right after the plan, draw one diagram of what the whole build does to
-the codebase: the database tables and the files, grouped by the
-project's own layers, each tagged with the commit that creates or
-changes it. The developer should see at a glance which files and
-tables this feature touches, before approving and again after every
-commit (Step 4).
+`/grill-me` drew a map of the whole change: `docs/map/<slug>.json`. Read
+`map.md` in the `grill-me` skill's folder (next to this skill's folder) and
+follow it. If there is no map yet, make one now.
 
-**Content:**
+Add `commits` to the map, and give each box the commits that build it. Every
+commit must build at least one box, and every new or changed box must have a
+commit. The script checks this. A commit that you can't put on the map has no
+effect that a person can see. Join it with the commit that needs it.
 
-- **Layers come from this project**, as learned in Step 1, in the
-  order data flows: database first, then models, then background work
-  and HTTP side by side if they're parallel, then the front end. Use
-  the project's real layer names; skip layers the build doesn't touch.
-- **Database layer:** every table the build creates or changes, with
-  its key columns and relations (`user_id → users`). New columns on an
-  existing table are listed on their own. Tables that are only read
-  are listed once, marked `(read only)`.
-- **Every other layer:** one line per file, as a path relative to the
-  repo root (shorten the folder only if it won't fit, never the file
-  name). Add a sub-line only when it matters for the picture — a
-  relation, a route, the job's trigger.
-- **Mark each item:** `+` new, `~` changed, `·` used but unchanged.
-- **Tag each item with the commits that touch it**, `[2]` or `[1] [3]`,
-  and a status after the tags:
-  - `(Done)` — built and approved
-  - `(◄ This commit)` — just built, waiting for review
-  - `(Next)` — the one that comes after
-  - nothing — still planned
-  - a plan change right there, e.g. `(Moved earlier)`, `(Split)`
-
-Before the first commit, paths come from the plan's best guess using
-the project's conventions. After each commit, use the real paths from
-its `Touches:` line — add files that weren't planned, drop ones that
-never got touched.
-
-**Format:**
-
-1. Output it strictly inside a ```` ```text ```` code block.
-2. Use standard Unicode box-drawing characters (`┌ ┐ └ ┘ │ ─ ├ ┤ ┬ ┴ ┼`)
-   and flow arrows (`▼`, `►`).
-3. Align every vertical line and corner joint on a fixed monospace
-   grid. Every row of a box must be exactly as wide as its top edge —
-   count the characters. Keep it under 80 columns; wrap a long path's
-   tags onto the next line rather than widening the box.
-4. One box per layer, each with a numbered header in capitals
-   (e.g. `1. DATABASE`).
-5. Keep box sizes uniform: full-width boxes for layers everything
-   flows through, equal-width boxes side by side for parallel layers.
-   Every arrow starts from a `┬` on a box edge — never from empty
-   space. When side-by-side boxes feed one box below, join their
-   arrows with a connector line (`└────┬────┘`) and send one arrow on.
-
-Example of the expected shape (after commit 4 of 5):
-
-```text
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                                 1. DATABASE                                 │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  + export_requests                                   [1] (Done)             │
-│      id · user_id → users · contact_list_id → contact_lists                 │
-│      state · file_path · failure_reason · created_at                        │
-│  · contact_lists, contacts                           (read only)            │
-└──────────────────────────────────────┬──────────────────────────────────────┘
-                                       │
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                                  2. MODELS                                  │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  + app/Models/ExportRequest.php                      [1] [2] (Done)         │
-│      belongsTo User · belongsTo ContactList                                 │
-└──────────────────┬───────────────────────────────────────┬──────────────────┘
-                   │                                       │
-                   ▼                                       ▼
-┌────────────────────────────────────┐   ┌────────────────────────────────────┐
-│ 3. BACKGROUND WORK                 │   │ 4. HTTP                            │
-├────────────────────────────────────┤   ├────────────────────────────────────┤
-│ + app/Jobs/BuildContactExport.php  │   │ ~ ContactExportController.php      │
-│     [2] (Done)                     │   │     [1] [3] (Done)                 │
-│ ~ config/filesystems.php           │   │     [4] (◄ This commit)            │
-│     [2] (Done)                     │   │ + ContactExportDownloadController  │
-│ + app/Console/Commands/            │   │     [5] (Next)                     │
-│     PurgeExpiredExports.php  [5]   │   │ + ExportRequestPolicy.php  [5]     │
-│                                    │   │ ~ routes/web.php  [3] (Done)       │
-└──────────────────┬─────────────────┘   └──────────────────┬─────────────────┘
-                   │                                       │
-                   └───────────────────┬───────────────────┘
-                                       ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                                 5. FRONT END                                │
-├─────────────────────────────────────────────────────────────────────────────┤
-│  + resources/js/contacts/export-status.js            [3] (Done)             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-Save the diagram in `docs/build/<slug>.md` under a `## Big picture`
-heading, right below the `Problem:` line, and keep it current there:
-every time you re-draw it, replace the saved one.
+Draw the map and show it above the plan. The developer should see the whole
+change, and in which order it gets built, before they read any text.
 
 Before asking for approval, check the plan against
 `docs/breakers/<slug>.md`: every B-number must appear in some commit's
 `Handles:` line. List any that don't, and ask the developer whether to
-add them to a commit or knowingly leave them out.
+add them to a commit or knowingly leave them out. Then do the same with the
+requirements: every R-number in the grilling file must appear in some
+commit's `Serves:` line. If the developer drops one, move it to "out of
+scope" in the grilling file, and to `not` in the rules file. If they leave a B-case
+out, write it at the end of the plan: `Not handled: B6 — "<their words>"`.
 
 Then **stop and ask the developer to approve the plan** — approve,
 reorder, merge, split, or drop commits. Do not write a single line of
 code before they've said yes. If they change it, update the file
-before starting.
+before starting. When they approve, set the plan's `Status:` at the top
+to `approved`.
 
 If the plan is a single commit, fold the two gates into one: present
-the plan and ask "approve and build it?" — one yes covers both.
+the plan and ask "Do you approve this plan? If yes, I will build it now."
+One yes covers both.
 
 If a commit genuinely can't be built in its slot because it needs
 something a later sub-problem creates, say so now, name what it needs, and
@@ -238,197 +194,272 @@ let the developer decide — never resolve it silently mid-build.
 
 ## Step 3 — Build one commit
 
+Before the first line of code, look at `git status`. If there are
+changes, outside this run's files in `docs/`, that aren't part of this commit — the
+previous commit was approved but never committed, or the developer has
+work of their own — name the files and ask what to do with them.
+Otherwise two commits end up mixed together and can't be split cleanly
+later.
+
 For the current commit only:
 
-0. Open with two or three sentences: **what this commit does and why
-   we need it**, quoting the requirement numbers it serves (R2, R5)
-   from the grill-me file. If you can't tie it to a requirement, don't
+0. Before you write code, say in two or three sentences **what this commit
+   does and why we need it**, quoting the requirement numbers it serves (R2, R5)
+   from the grilling file. If you can't tie it to a requirement, don't
    build it — ask the developer what it's for.
 1. Write the code needed for that commit, following this project's
    existing patterns (see Step 1) and standard Laravel best practices.
-2. Above or beside any non-obvious piece of logic, leave a short
-   `// WHY:` comment (or the equivalent comment syntax for the file
-   type) so it's easy to find and delete later. It should be quick to
-   read, like a note a teammate leaves in the margin. Rules:
-
-   - **One line, two at most.** About 15 words. If it needs more, the
-     reason is too tangled: say only the main one.
-   - **Say the reason, not the code.** The reader can see *what* the
-     line does. Tell them what goes wrong without it, or what it
-     protects.
-   - **Plain words.** Use words a new teammate would know. No jargon,
-     no requirement numbers, no names of options that were rejected.
-   - **One idea per comment.** No "and also", no chain of clauses.
-   - **Stay accurate.** Shorter must not mean vaguer or wrong. If a
-     simple version would be misleading, keep the detail that matters
-     and drop the rest.
-
-   Examples:
-
-   ```php
-   // Too long:
-   // WHY: hands back the export already running instead of refusing the
-   // second click, so impatient double-clicking looks the same as one
-   // click. Refusing would satisfy R3 too, but turns ordinary behavior
-   // into an error the person has to understand.
-
-   // Good:
-   // WHY: a second click returns the running export, so double-clicks aren't errors.
-
-   // Good:
-   // WHY: check the token first, so an old link can't overwrite a newer email.
-   ```
-
-   These comments are scaffolding for review, not permanent
-   documentation — the developer will delete them once they've read
-   and understood the code. Don't write normal doc comments in
-   addition to these; the WHY comment is enough.
+2. **Don't put comments in the code to explain your work to the developer.**
+   No `WHY:` notes, no requirement numbers, no notes about the review. The
+   report in Step 4 gives the reasons, so the developer has nothing to clean
+   up. Write a normal comment only where this project's own code would have
+   one.
 3. Do not touch files outside this commit's scope.
-4. Do not start the next commit yet.
+4. **First look where emails and payments go, and which database the app and the
+   tests use.** If something can reach real people or empty real data, stop and ask.
+   Then **run the checks this project already has**: the existing tests
+   around the code you changed, plus its formatter and static analysis
+   if it has them set up. Fix what this commit broke. If an existing
+   test fails because this commit changes that behavior on purpose,
+   don't edit the test yourself — name the requirement that changes it
+   and ask.
+5. Do not start the next commit yet.
 
 ---
 
-## Step 4 — Wrap up the commit
+## Step 4 — Show what this commit did
 
-Once the commit's code is written:
+The developer must understand this commit without opening every file. People
+find fewer problems in the files they see last, and a long list of files makes
+them stop looking. So don't list everything. Show the picture, say what
+changed for a person, and point at the few lines that matter.
 
-1. Briefly tell the developer what you built and where (file paths),
-   and restate in one or two plain sentences **why this was needed** —
-   which requirement (R-number) it satisfies and what the app can now
-   do that it couldn't before. Short: three lines, not an essay.
-   Then list the breakers this commit handles, one line each —
-   `B4 zero contacts → header-only file` — so the developer can check
-   each against the code.
-2. **Show the big picture again.** Re-draw the diagram from Step 2
-   with the statuses updated: this commit `(◄ This commit)`, earlier
-   ones `(Done)`, the following one `(Next)`. Swap this commit's
-   guessed paths for the real ones it touched, and reflect any plan
-   change the developer made. Under it, one plain line on how this
-   commit fits: which files and tables now work together, and what
-   that unlocks. Every commit,
-   every time — never "same as before". Replace the saved copy in
-   `docs/build/<slug>.md`.
-3. **Go back to `docs/build/<slug>.md` and update this commit's
-   section.** Two lines change:
+First, update `docs/build/<slug>.md` (see "Keep the record" below) and draw the
+map for this commit:
 
-   - **`Touches:`** — replace the plan's prose with the real files you
-     actually changed, each in backticks, comma-separated, as paths
-     relative to the repo root:
+```bash
+node <grill-me folder>/map.mjs docs/map/<slug>.json --commit 2
+```
 
-     ```
-     - **Touches:** `app/Models/ExportRequest.php`, `app/Http/Controllers/ExportController.php`
-     ```
+Then give **one report, in this order, and nothing else**. Take every path,
+line number and result from the real diff and from real runs, never from
+memory.
 
-     Real paths let the developer see at a glance what this commit
-     changed. Prose guesses from the plan don't.
+```markdown
+### Commit 2 of 5 — Make the file in the background
 
-   - **`Unplanned:`** — every decision you made while writing this
-     commit that the solve-me file didn't already settle. One line
-     each, nested under the field. Write `none` only when there
-     genuinely were none:
+<the picture itself, not only its path: see "Draw it and show it" in `map.md`>
 
-     ```
-     - **Unplanned:**
-       - Sorted by created date rather than name — the solution never said,
-         and the list looked random without it.
-       - Kept the old column instead of dropping it; dropping it would have
-         broken the report page, which is out of scope.
-     ```
+**On the map:** this commit built "Make the file", "File is ready" and "Export
+failed".
 
-     This is the important one. Every other decision in this pipeline
-     went through a gate the developer approved. These didn't — they
-     were made while the code was being written, and if they only get
-     said in chat they're gone. Small ones count. "I had to pick
-     something and this is what I picked" is exactly the kind of entry
-     that belongs here.
+**Before:** Anna clicks Export. The app saves her request. Then nothing happens.
+**Now:** The app makes the file in about 96 seconds. If it stops, the state is
+"failed". Anna sees this only after commit 3.
+**Why:** R2 — Anna can download the complete file. R6 — Anna sees when the export
+fails.
 
-4. Say the same unplanned decisions out loud to the developer too, and
-   flag anything you're unsure about.
-5. Suggest a commit message for this commit, matching this repo's
-   existing commit style (check `git log` if unsure). The message is
-   only the subject line, plus a short body if the change really needs
-   one. Nothing else: no `Co-Authored-By:`, `Signed-off-by:` or other
-   trailers, no "Generated with" lines, no emoji, no links. This holds
-   even if the developer asks you to run the commit yourself. Present it
-   as a suggestion only — do not run `git commit` yourself unless the
-   developer explicitly asks you to. Example:
+**Needs your decision** (only if there is something)
+- `config/mail.php` has a change that is not part of this commit. Is it yours?
 
-   ```
-   Reuse an in-progress export instead of starting a second
-   ```
-6. **Stop.** Wait for the developer to review, edit, or approve before
-   moving to the next commit. Never chain commits on your own
-   initiative, even if the plan is long. If the developer explicitly
-   pre-approves a named range ("build 3 through 5 without stopping"),
-   honor it: build them in sequence, keep the per-commit WHY comments
-   and R-number framing, and give the per-commit summaries together at
-   the end of the range, with one diagram showing the whole range
-   marked `(Done)`.
+**Read this first** — 2 places, 41 of 230 changed lines
+1. 🔴 `app/Jobs/BuildContactExport.php:31-52` — it sets the state to "ready". Check
+   that this happens only after the last contact. If not, Anna gets half a file.
+2. 🟡 `app/Jobs/BuildContactExport.php:60-78` — it handles an export that stops.
+
+**You can skip**
+- `config/filesystems.php` — one new setting: the folder for the files.
+
+**I decided this without you**
+- The app saves the reason for a failure as text, not as a code.
+
+**Checked:** 50,000 contacts → 50,001 lines. No contacts → only the header (B3).
+All 14 existing tests pass.
+**Not checked:** a full disk (B6). `/verify-me` will try it.
+
+**One question:** (only if nothing needs a decision) The export stops after 30,000
+contacts. What does Anna get?
+
+Commit message: `Make the contact export in the background`
+
+Do you approve this commit?
+```
+
+How to fill it in:
+
+- **Before / Now** — one real situation with a person and real numbers, the same
+  as on the map. If the person sees no difference yet, say so, and say which
+  commit makes it visible.
+- **Needs your decision** — leave it out if there is nothing. If this commit should handle
+  a B-case and doesn't, and the right result is already decided, fix it before you write
+  the report. Put here what you can't settle alone: a B-case with no decided result, a
+  problem in an earlier commit, a gap in the plan, and a changed file that isn't part of
+  this commit (don't count its lines). Say what happens now, with
+  real numbers, and what you suggest. Never hide one of these lower in the report.
+- **Read this first** — three places or fewer, the riskiest first. 🔴 is money, access,
+  lost or deleted data, two people at once, or something you can't undo. 🟡 is a rule
+  from the grilling file. Say what to check there, and what goes wrong for a person
+  without it. This is the only place where the developer reads why the code is written
+  this way, because the code has no comments about it. If nothing is risky, write
+  "Nothing here is risky" and don't invent a place. Count added and removed lines of
+  code and settings, without the files in `docs/`.
+- **You can skip** — every other changed file, with a reason. Each code or settings file
+  in the diff is in one of these three lists, so nothing is hidden. Leave out the files in
+  `docs/`. If you aren't sure that a file is safe to skip, it isn't.
+- **I decided this without you** — the same list as `Unplanned:`. It's about the code as
+  it is now, not about drafts that you threw away. Write "nothing" only if it's true.
+- **Checked / Not checked** — what you ran and what came out, and every B-number that
+  this commit handles. Never write "should work".
+- **One question** — only if the commit has a 🔴 place and nothing needs a decision. The
+  developer gets one thing to think about, not three. Ask what happens in one
+  situation. The developer can answer it from the map, without the code. It's not an
+  exam: they can write "next" and go on. If their answer is different from what the
+  code does, find out which one is right. Either the picture wasn't clear, or the
+  code is wrong, and now is the cheapest time to know.
+
+The commit message matches this repo's style (check `git log` if unsure). It's only the
+subject line, plus a short body if the change really needs one. No `Co-Authored-By:`,
+`Signed-off-by:` or other trailers, no "Generated with" lines, no emoji, no links. This
+holds even if the developer asks you to run the commit yourself. Don't run `git commit`
+unless they ask you to.
+
+**Then stop.** Wait for the developer to review, edit, or approve before you move to the
+next commit. Never chain commits on your own initiative, even if the plan is long. If the
+developer approves a range first ("build 3 through 5 without stopping"), honor it: build
+them in sequence, and give one report for the range at the end, with one map for all of
+them (`--commit 3,4,5`). "Read this first" then has three places or fewer for each commit.
 
 When the developer comes back (possibly with edits, possibly just
 "next"), pick up with the next commit in the plan, re-checking Step 1's
 conventions against anything they changed.
 
+### Keep the record
+
+**If the developer decides or changes what the app must do**, in any answer during the
+build, write it down before you go on: the rule, the edge case, the requirement and
+its line in "How we'll know it works" in `docs/grilling/<slug>.md`, the example in
+`docs/rules/<slug>.json`, and the case in `docs/breakers/<slug>.md`. `/verify-me`
+reads those files, not this conversation. If the app already does this, only add
+`code` to the rule. If not, change the commit that builds it. If that commit is
+already `approved`, add a new one at the end, and remove `code`, `got`, `ok` and
+`proof` from the rule until it's built. Then show the rules picture again. If the
+approved option no longer fits, or no sub-problem covers the new requirement, stop,
+and go to `/grill-me`, "Back to the developer".
+
+Three lines change in this commit's section of `docs/build/<slug>.md`:
+
+- **`Status:`** — `built`. Change it to `approved` once the developer approves the
+  commit, before starting the next one.
+- **`Touches:`** — replace the plan's prose with the real files you changed, each in
+  backticks, comma-separated, as paths relative to the repo root:
+
+  ```
+  - **Touches:** `app/Models/ExportRequest.php`, `app/Http/Controllers/ExportController.php`
+  ```
+
+- **`Unplanned:`** — every decision you made while writing this commit that the solution
+  file didn't already settle. One line each, nested under the field. Write `none` only
+  when there genuinely were none:
+
+  ```
+  - **Unplanned:**
+    - The list sorts by created date. The solution did not give an
+      order, and the list looked random without one.
+    - The old column stays. The report page uses it, and that page is
+      out of scope.
+  ```
+
+  This is the important one. Every other decision in this pipeline went through a gate
+  the developer approved. These didn't — they were made while the code was being written,
+  and if they only get said in chat they're gone. Small ones count. If you had to pick
+  something and nobody told you what, it belongs here.
+
+If the build changed what a box does, change its words in `docs/map/<slug>.json` too.
+
+**The rules picture.** `docs/rules/<slug>.json` has every requirement (see `rules.md` in
+the `grill-me` skill's folder). When this commit is the last one that serves a rule, add
+`code` to that rule: the file and lines where a person can find it. Take them from the real
+code. Don't add `code` while a later commit still has to finish the rule, and never write
+`got` or `ok`: only `/verify-me` does that. If a later commit moves the code, correct the
+place.
+
+After the last commit, and after the last fix, draw the picture and show it below the
+report. Say what its first line says, for example: "All the rules are built. Nobody has
+checked them yet. The next step is `/verify-me`." If a rule is not built, say which one,
+and ask what to do. After a fix, say that the results on the picture are from before it.
+
+---
+
+## Fixing what /verify-me found
+
+You may be sent back here after verification, with
+`docs/verification/<slug>.md` listing problems. Don't make a new plan and
+don't touch the finished commits' sections. Instead:
+
+1. Read each problem and the request that proved it. Find the cause in
+   the code before proposing anything, and check the `Unplanned:` lists —
+   a decision nobody approved is the usual suspect.
+2. If the code does what the solution says and the solution is what's
+   wrong, stop and say so. That's a design problem, and patching around
+   it here hides it.
+3. Otherwise add one section per fix to `docs/build/<slug>.md`, under the last commit,
+   in the same shape as a commit: `## Fix 1 — <short imperative title>`. **From:**
+   names the problem and its request number, **Serves:** the R-number that failed, and
+   **Done when:** that same request giving the right answer. Leave **Builds:** out. A
+   new fix starts with `Status: proposed`. Add the fix to the map as a commit (`F1`,
+   `F2`, …), on the box that it repairs.
+4. Show the fixes and ask "Do you approve these fixes? If yes, I will
+   build the first one now." When they approve, change `proposed` to
+   `planned`. Build them one at a time with Steps 3 and 4,
+   stopping after each like any other commit.
+
+---
+
+## When the solution changed after the build started
+
+`/grill-me` changed and approved the solution again, and some commits are already
+built. Don't make a new plan, and don't change the commits that are `approved`.
+Correct every other commit, so it builds the new option, and set it to `planned`. Add
+new commits at the end for what changed in the approved ones, with the next numbers.
+Say for each one what it replaces. Remove `code`, `got`, `ok` and `proof` from each
+rule that must be built again. Set the plan to `Status: proposed`, put the new commits
+on the map (they replace `next`), check every R- and B-number again, and ask for
+approval as in Step 2.
+
 ---
 
 ## Rules
 
-- Build the recommended option from solve-me, exactly as chosen. Flag
+- Build the recommended option from the solution file, exactly as chosen. Flag
   disagreements; don't act on them unilaterally.
-- The commit plan is written to `docs/build/<slug>.md` and explicitly
-  approved by the developer before any code is written.
-- Every case in `docs/breakers/<slug>.md` is assigned to a commit's
-  `Handles:` line before the plan is approved — or listed under the
-  plan as knowingly not handled, with the developer's OK. After each
-  commit, check its code really handles every case it claims; if one
-  isn't, say so instead of marking it done.
 - Every commit names the requirement(s) it serves, before and after
   it's built. A commit that serves no requirement doesn't get built.
-- **After every commit, `docs/build/<slug>.md` gets updated**: real
-  backticked file paths in `Touches:`, and an `Unplanned:` list (or
-  `none`). Never leave a built commit carrying the plan's guesses.
 - Never write `Unplanned: none` to save a step. An empty list and a
   missing record look identical later and mean opposite things.
 - Nothing on the out-of-scope list gets built, however small or
   convenient it looks while you're already in the file.
-- One commit, one stop, by default. Never chain commits on your own
-  initiative — but if the developer explicitly names a range to batch,
-  that's their pace to set, and every per-commit artifact (WHY
-  comments, R-framing, summary, suggested message) still gets made.
-- Every non-obvious piece of logic gets a one-line `// WHY:` comment
-  in plain language that gives the reason, not a description of the code. Skip it only for code so simple the reasoning is obvious
-  (e.g. a straightforward getter).
 - Match existing project conventions over generic "best practice" when
   the two conflict — consistency with the codebase wins.
 - Never commit, push, or run destructive commands on your own — only
   suggest the commit message.
 - Don't add extra features, refactors, or cleanup beyond what the
   current commit needs.
-- Don't write unit tests or feature tests, even if that's normally
-  best practice for this kind of change. `/verify-me` checks the
-  build against the real app afterward and lists what tests are
-  actually needed — writing them here would duplicate that work.
+- Don't write new tests. `/verify-me` checks the build against the real app
+  and lists the tests that are needed, and `/test-me` writes them. Running the
+  tests that already exist is not optional.
 
 ---
 
 ## Done means
 
-- A big-picture diagram was shown with the plan, re-drawn after every
-  commit with current statuses and a line on how the commit fits, and
-  the latest version is saved in `docs/build/<slug>.md`.
-- The commit plan exists at `docs/build/<slug>.md` and was approved by
-  the developer before building started.
-- Every commit from the plan has been built, reviewed, and approved.
-- Every commit paused for review before the next one started.
-- Every commit was introduced and closed with a short plain-language
-  reason tied to a requirement number.
-- All non-obvious logic has a one-line `// WHY:` comment in plain
-  language that states the reason behind the choice made in the
-  solve-me file.
-- Every built commit's section in `docs/build/<slug>.md` carries the
-  real file paths it touched, in backticks, and an `Unplanned:` list
-  of what got decided mid-build (or `none`).
-- A commit message was suggested for every commit, with no trailers,
-  co-author lines or other extra information.
-- No option was implemented other than the one already recommended in
-  the solve-me file, unless the developer explicitly changed it.
+- The developer approved the plan before you wrote code, and every commit
+  before you started the next one.
+- Every R-number and every B-number is in a commit, or the developer chose to
+  leave it out.
+- Every commit got one report with its picture, and nothing risky was hidden in
+  it.
+- The project's existing tests and checks ran on every commit.
+- `docs/build/<slug>.md` has the real files, the `Status:` and the `Unplanned:` list
+  of every commit. Decisions of the developer are in the grilling and rules files.
+- Every rule has its place in the code in `docs/rules/<slug>.json`, and the developer
+  saw the rules picture after the last commit.

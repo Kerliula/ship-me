@@ -1,9 +1,12 @@
-# Exporting a big contact list never finishes
+# Export of a big contact list never finishes
 
-> Produced by `/solve-me`. Real path in a project: `docs/solutions/export-timeout.md`
+> The solver wrote this file in Part 2 of `/grill-me`, in a separate session.
+> Real path in a project: `docs/solutions/export-timeout.md`
 >
-> Note the vocabulary: no framework, library, or database names anywhere.
-> That's deliberate — it forces the options to be compared as ideas.
+> There are no framework, library or database names in this file. You compare
+> ideas, not tools.
+
+Status: approved
 
 ## Source problem
 
@@ -11,221 +14,193 @@
 
 ## How this was split
 
-- **Sub-problem 1 — getting the file to someone when it can't be made instantly.**
-  This is the core of the complaint and drives everything else.
-- **Sub-problem 2 — what happens when someone asks twice.** Separable: it only
-  matters once making the file takes time.
-- **Sub-problem 3 — who may download a finished file, and for how long.**
-  Separable: it's about the finished file, not about making it.
+- **Sub-problem 1 — how the person gets the file.** This is the main problem.
+- **Sub-problem 2 — what a second click does.** This matters only because the
+  file takes time.
+- **Sub-problem 3 — who can download the file, and for how long.** This is
+  about the finished file, not about how the app makes it.
 
-## Sub-problem 1 — How does someone get a file that takes too long to make on the spot?
+## Sub-problem 1 — How does a person get a file that takes a long time to make?
 
 **Serves:** R1, R2, R6
 
 ### Option A — Wait longer
 
-- How it works: allow the request to stay open longer before giving up.
-- Good at: nothing changes anywhere else; almost no work.
-- Costs: the person still stares at a spinner, just for longer. Holds a
-  connection open the whole time.
-- Breaks down when: the account is big enough to exceed any limit you
-  pick. It postpones the problem instead of removing it, and the biggest
-  accounts — the ones complaining — are exactly the ones it still fails.
+- How it works: the page waits for more time before it shows an error.
+- Good at: it is almost no work.
+- Costs: the person looks at a spinner for longer.
+- Fails when: the account is bigger than the new limit.
 
-**Rejected:** Postpones the problem instead of removing it. The accounts big enough
-to complain are exactly the ones that still fail at any limit you pick.
+**Rejected:** The biggest accounts still fail, and they are the ones with the
+problem.
 
-### Option B — Make it in the background, send a link by email
+### Option B — Make it in the background and send an email
 
-- How it works: write down the request, answer immediately, build the
-  file separately, then email a link when it's done.
-- Good at: the person can close the page entirely and still get the file.
-  Works well for exports that take many minutes.
-- Costs: depends on email being set up and actually arriving. Someone
-  sitting on the page watching has no idea what's happening.
-- Breaks down when: the export takes ten seconds — sending an email for
-  that feels absurd, and the person is still on the page waiting.
+- How it works: the app saves the request and answers immediately. It makes the
+  file in the background. Then it sends an email with a link.
+- Good at: the person can close the page.
+- Costs: it needs email to work. A person on the page sees no progress.
+- Fails when: the export takes ten seconds. The person must still go to their
+  email.
 
-**Rejected:** Leaves the person on the page with no idea what's happening, and takes on
-a dependency on email that this problem doesn't need yet.
+**Rejected:** The person on the page does not know what happens.
 
-### Option C — Make it in the background, let the page check on it
+### Option C — Make it in the background, and the page asks for the state
 
-- How it works: write down the request, answer immediately with a way to
-  refer to it, build the file separately. The page asks "is it done yet?"
-  every few seconds and shows the answer.
-- Good at: instant response, honest progress, and it works the same for a
-  ten-second export and a ten-minute one. The recorded state is exactly
-  what's needed to report a failure too.
-- Costs: the page has to keep asking, which is more requests. Needs a
-  written-down state to ask about.
-- Breaks down when: the person closes the page — they'd have to come back
-  and find the export themselves rather than being told.
+- How it works: the app saves the request and answers immediately. It makes the
+  file in the background. The page asks for the state every few seconds.
+- Good at: it works the same for a short export and a long export. The saved
+  state also shows a failure.
+- Costs: the page sends more requests.
+- Fails when: the person closes the page. They must come back to get the file.
 
-### Option D — Send the file in pieces as it's made
+### Option D — Send the file in parts
 
-- How it works: start answering immediately and keep writing rows into
-  the response as they're gathered.
-- Good at: no waiting and no stored file at all. The download starts at once.
-- Costs: the connection has to survive the whole export. If it drops
-  halfway, the person has a partial file that looks complete — which
-  directly violates "an export that says ready is never partial."
-- Breaks down when: anything between the person and the app times out
-  mid-stream, which for very large accounts is common.
+- How it works: the app sends each row as soon as it reads it.
+- Good at: there is no wait and no saved file.
+- Costs: the connection must stay open until the end.
+- Fails when: the connection stops in the middle. The person gets an incomplete
+  file that looks complete.
 
-**Rejected:** A dropped connection leaves a partial file that looks complete, which
-breaks "an export that says ready is never partial" outright.
+**Rejected:** It breaks the rule "a file that is ready is always complete".
 
 **Recommended: Option C**
-**Why:** It's the only option that satisfies R1 and R2 at every size
-without introducing a new failure mode. D is disqualified outright by the
-"never a partial file" rule. A doesn't actually fix the reported problem.
-B is a good addition later but leaves the person on the page uninformed,
-and its email dependency is a bigger commitment than the problem needs
-right now. C's weakness — losing track after closing the page — is
-smaller, and B can be layered on top later without undoing any of it.
+**Why:** It is the only option that serves R1 and R2 for every size and breaks no
+rule. We can add the email from option B later without other changes.
 
-## Sub-problem 2 — What happens when someone asks twice?
+## Sub-problem 2 — What happens when a person clicks two times?
 
 **Serves:** R3
 
-### Option A — Start another one
+### Option A — Start another export
 
-- How it works: every ask makes a new export.
-- Good at: simplest possible behavior; no special cases.
-- Costs: exactly the pile-up described in the problem. Wastes the shared
-  workers the constraints told us to protect.
-- Breaks down when: someone impatiently clicks four times, which is the
-  actual reported behavior.
+- How it works: each click makes a new export.
+- Good at: it is the simplest option.
+- Costs: it keeps the shared background workers busy.
+- Fails when: a person clicks four times. People do this today.
 
-**Rejected:** It is the pile-up described in the problem, not a fix for it.
+**Rejected:** This is the problem that we have now.
 
-### Option B — Refuse the second ask
+### Option B — Refuse the second click
 
-- How it works: if one is already building, answer with a refusal.
-- Good at: no pile-up; very clear rule.
-- Costs: the person gets an error for doing something reasonable. They
-  still don't know when their file will be ready.
-- Breaks down when: the person genuinely wants a fresh export because the
-  data changed — they're just blocked with no path forward.
+- How it works: if an export is in progress, the app shows an error.
+- Good at: the rule is clear.
+- Costs: the person gets an error for a normal action.
+- Fails when: the person only wants to know if the file is ready.
 
-**Rejected:** Turns an ordinary double-click into an error the person has to understand,
-and still doesn't tell them when their file will be ready.
+**Rejected:** A second click is normal, so it must not be an error.
 
-### Option C — Hand back the one already running
+### Option C — Show the export that is in progress
 
-- How it works: if one is already building, answer as though they'd just
-  asked for that one, pointing at it.
-- Good at: clicking twice is harmless and looks identical to clicking
-  once. No pile-up, no error for normal behavior.
-- Costs: someone who wanted a genuinely fresh export gets the older one.
-- Breaks down when: the data changed between the two clicks and the
-  person specifically wanted the newer data — a real but rare case, and
-  they can ask again once the first finishes.
+- How it works: the app looks for an export in progress for this person and this
+  list. If there is one, the app shows it. If there is none, the app saves a new
+  one. The app does the check and the save in one step, so two clicks at the same
+  moment cannot both save.
+- Good at: two clicks give the same result as one click.
+- Costs: the person cannot get newer data until the first export finishes.
+- Fails when: the contacts change between the two clicks. The person can ask
+  again later.
 
 **Recommended: Option C**
-**Why:** It makes the reported behavior (impatient clicking) harmless
-instead of punishing it, and it protects the shared workers. Option B
-enforces the same limit but turns an ordinary double-click into an error
-the person has to understand. C's cost only shows up in a narrow case,
-and the fix for it — wait, then ask again — is obvious.
+**Why:** It serves R3 and keeps the shared workers free. The person never sees an
+error for a normal action.
 
-## Sub-problem 3 — Who may download a finished file, and for how long?
+## Sub-problem 3 — Who can download the file, and for how long?
 
 **Serves:** R4, R5
 
-### Option A — Anyone holding the link, forever
+### Option A — Each person who has the link, always
 
-- How it works: the link itself is the permission.
-- Good at: no checks; sharing with a colleague is trivial.
-- Costs: an export is a full contact list. A link pasted into a chat or
-  leaked from a browser history exposes all of it, permanently.
-- Breaks down when: violates R4 outright. Not viable.
+- How it works: the link is the only check.
+- Good at: it is easy to share.
+- Costs: a lost link shows the full contact list to other people.
+- Fails when: a person posts the link in a chat.
 
-**Rejected:** Violates R4 outright — the link alone would expose a full contact list to
-anyone who ever sees it.
+**Rejected:** It breaks R4.
 
-### Option B — Only the owner, forever
+### Option B — Only the person who asked, always
 
-- How it works: check on each download that the asker is the account that
-  requested it. Keep files indefinitely.
-- Good at: satisfies R4 completely; the person can always come back for it.
-- Costs: stored files accumulate with no upper bound, which the
-  constraints explicitly forbid.
-- Breaks down when: the storage bill is the thing being watched.
+- How it works: on each download, the app checks who asks. It keeps all files.
+- Good at: it serves R4.
+- Costs: the app keeps more and more files.
+- Fails when: many people export each day. The storage cost grows.
 
-**Rejected:** Stored files accumulate with no upper bound, which the constraints
-explicitly forbid.
+**Rejected:** The limits say that the app must not keep old files.
 
-### Option C — Only the owner, for a fixed window
+### Option C — Only the person who asked, for 24 hours
 
-- How it works: check the asker is the owner, and check the file is still
-  inside its keep-window. Outside it, refuse and say why.
-- Good at: satisfies both R4 and R5. Storage has a natural ceiling.
-- Costs: someone who comes back in a week has to ask again.
-- Breaks down when: an export is so slow that the window starts running
-  before the person can realistically fetch it — not a risk at 24 hours.
+- How it works: on each download, the app checks who asks and how old the file
+  is. If one check fails, the app refuses and says why.
+- Good at: it serves R4 and R5, and the app does not keep old files.
+- Costs: a person who comes back after a week must export again.
+- Fails when: the export takes almost 24 hours. This does not happen at our
+  sizes.
 
-### Option D — Only the owner, one download only
+### Option D — Only the person who asked, one time
 
-- How it works: as C, but the file dies after the first successful fetch.
-- Good at: smallest possible exposure window.
-- Costs: a browser that retries, or a download that fails partway,
-  silently burns the only chance. That's a support ticket every time.
-- Breaks down when: downloads are flaky, which for large files they are.
+- How it works: the app deletes the file after the first download.
+- Good at: the file exists for the shortest time.
+- Costs: a download that stops in the middle uses the only chance.
+- Fails when: the connection is slow, and the file is big.
 
-**Rejected:** A retrying browser or a download that fails partway silently burns the
-only chance, and large-file downloads fail partway often.
+**Rejected:** Big downloads often stop in the middle, and the person loses the
+file.
 
 **Recommended: Option C**
-**Why:** It's the only option that satisfies R4 and R5 together while
-respecting the storage constraint. D adds real fragility for a security
-gain the fixed window already mostly provides.
+**Why:** It is the only option that serves R4 and R5 and respects the storage
+limit.
 
 ## How the sub-problems fit together
 
-Someone clicks Export. We write down that they asked, and immediately
-answer with a way to refer to that request. If they already have one
-being built for this list, we point them at that one instead of writing
-down a new one. Their page starts asking every few seconds whether it's
-done, and shows building, ready, or failed.
+A person clicks Export. If they have an export in progress for this list, the app
+shows it. If not, the app saves a new request. The page answers immediately in
+both cases. Then the page asks for the state every few seconds.
 
-Separately, a worker picks up the request, gathers the rows, writes the
-file, and marks it ready — or, if something goes wrong, marks it failed.
+A background worker takes the request and writes the file. When the file is
+complete, the worker sets the state to "ready". If something goes wrong, it sets
+the state to "failed".
 
-When the page sees ready, it offers a download. That download checks two
-things before handing anything over: that the asker owns this export, and
-that it's still inside its 24-hour window. Anything else is refused with a
-plain explanation.
+When the state is "ready", the page shows a download link. On each download, the
+app checks who asks and how old the file is.
 
 ## Edge cases, checked against the combined solution
 
-- Clicks Export twice quickly → second ask finds the first still
-  building, points at it. One export. ✅
-- Account has zero contacts → nothing special happens; the file is built
-  with only a header and marked ready. ✅
-- Build crashes halfway → marked failed, page shows failed, no download
-  is offered because only ready exports are downloadable. ✅
-- Opens an old link after 24 hours → window check refuses, with an
-  explanation. ✅
-- Logged out, pastes link → no account to compare against, refused. ✅
-- Different account pastes link → owner check refuses. ✅
+- Two clicks → the second click shows the first export. ✅
+- No contacts → the file has only the header row. ✅
+- The export stops in the middle → the state is "failed", with no download. ✅
+- The link is older than 24 hours → the age check refuses. ✅
+- Not logged in → there is no person to check, so the app refuses. ✅
+- Another account → the person check refuses. ✅
+- A colleague who shares the list → the person check refuses. ✅
 
-## Rules confirmed to still hold
+## Rules that stay true
 
-- **Nobody can download another account's export** — holds; the owner
-  check is on the download itself, not on the page that links to it.
-- **Nobody is left with a spinning page and no answer** — holds; the
-  first answer is immediate and every later answer is one of three
-  known states.
-- **"Ready" is never a partial file** — holds; ready is only set after
-  the file is completely written. This is why Option D of sub-problem 1 was
-  rejected rather than adjusted.
+- **A person can never download an export that another person asked for** — the app
+  checks the person on the download, not on the page.
+- **A person never waits with no answer** — the first answer is immediate. Each
+  later answer is a known state.
+- **A "ready" file is always complete** — the worker sets "ready" only after it
+  writes the last row.
 
-## Open trade-offs
+## Changes after critique
 
-- Emailing a link when the export finishes (sub-problem 1, option B) is a real
-  improvement for very long exports and can be added later without
-  changing anything chosen here. Deliberately not in this round.
-- The 24-hour window is a guess. It's a single value and can be tuned
-  once there's evidence about when people actually come back.
+### Round 1
+
+- Two clicks at the same moment make two exports → Fixed: the check and the save are
+  now one step.
+- A colleague who shares the list → Decided by the developer: only the person who
+  asked can download.
+
+## Small choices
+
+- The page asks for the state every few seconds. The exact number is easy to change.
+
+## Open questions
+
+- **Q1 — Shared list** 🟡
+  - **Question:** Anna and Ben share a list. Anna exports it. Can Ben download the
+    file?
+  - **Choices:** A — No, only Anna / B — Yes, both
+  - **I suggest:** A, because an export contains the full contact list.
+  - **If the answer is different:** sub-problem 3 changes, about 15%.
+  - → Decided: A, only Anna.

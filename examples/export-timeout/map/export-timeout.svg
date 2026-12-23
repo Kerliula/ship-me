@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 654" width="888" height="654" role="img"><title>Contact export. The whole change</title><desc>Contacts page:   - Click Export: Anna gets an answer in one second [Changed, commit 1] → Save the request   - Show the state: &quot;We are making your file&quot; [New, commit 3] → Download link   - Download link: only when the file is complete [New, commit 3] → Check the person (click)   - Not in this work: other data, columns, emails, schedules Our server:   - Save the request: who asked, which list, which state [New, commit 1] → Second click, Make the file (start)   - Second click: show the first export, do not start another [New, commit 4] → Show the state (same export)   - Check the person: is it Anna? is the file under 24 hours old? [New, commit 5 and F1] → Refused   - Refused: Ben cannot get the file of Anna [Refused or failed, commit 5] Background worker:   - Make the file: 50,000 contacts, about 96 seconds [New, commit 2] → File is ready, Export failed (it stops)   - File is ready: only after the last contact [New, commit 2] → Show the state (ready), Delete old files   - Delete old files: each night [New, commit 5]   - Export failed: Anna sees &quot;failed&quot;, and gets no file [Refused or failed, commit 2]</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12px}
+.t{font-size:14px;font-weight:600}.lane{fill:none}.box rect{stroke-width:1.2}.other rect,.other.key{stroke-dasharray:5 4}
+.now rect{stroke-width:2.6}.later{opacity:.5}.line,.head{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.head{stroke-width:1.6}.line.bad{stroke-dasharray:5 4}.go{stroke-width:2.2}.pt{font-size:11px;font-weight:700}.ct{font-size:10.5px;font-weight:700}
+.bg{fill:#fff}.lane{stroke:#dcdbd5}.t{fill:#1f1f1d}.m{fill:#5a5953}
+.new rect,.new.key{fill:#dcf5ea;stroke:#1d9e75}.new .t{fill:#04342c}.new .m{fill:#0b5c49}
+.changed rect,.changed.key{fill:#e0eefb;stroke:#378add}.changed .t{fill:#042c53}.changed .m{fill:#134f8c}
+.same rect,.same.key{fill:#eeede8;stroke:#8d8c85}.same .t{fill:#2c2c2a}.same .m{fill:#55544e}
+.other rect,.other.key{fill:none;stroke:#8d8c85}
+.stop rect,.stop.key{fill:#fbe8df;stroke:#d85a30}.stop .t{fill:#4a1b0c}.stop .m{fill:#8a3417}
+.line{stroke:#7b7a73}.head{stroke:#7b7a73}.bad{stroke:#d0502a}.go{stroke:#1f1f1d}
+.now rect{stroke:#1f1f1d}.pill{fill:#1f1f1d}.pt{fill:#fff}.c{fill:#fff;stroke:#7b7a73}.ct{fill:#1f1f1d}.c.on{fill:#1d9e75;stroke:#1d9e75}.ct.on{fill:#fff}.c.cur{fill:#1f1f1d;stroke:#1f1f1d}.ct.cur{fill:#fff}
+@media (prefers-color-scheme:dark){
+.bg{fill:#1a1a1a}.lane{stroke:#3a3a38}.t{fill:#f1f0ec}.m{fill:#b4b3ad}
+.new rect,.new.key{fill:#085041;stroke:#5dcaa5}.new .t{fill:#9fe1cb}.new .m{fill:#5dcaa5}
+.changed rect,.changed.key{fill:#0c447c;stroke:#85b7eb}.changed .t{fill:#cfe3f8}.changed .m{fill:#9cc6f0}
+.same rect,.same.key{fill:#444441;stroke:#a3a29b}.same .t{fill:#e3e2dc}.same .m{fill:#bcbbb4}
+.other rect,.other.key{fill:none;stroke:#77766f}
+.stop rect,.stop.key{fill:#712b13;stroke:#f0997b}.stop .t{fill:#f7cdbd}.stop .m{fill:#f0997b}
+.line{stroke:#98978f}.head{stroke:#98978f}.bad{stroke:#e0653a}.go{stroke:#f1f0ec}
+.now rect{stroke:#fff}.pill{fill:#fff}.pt{fill:#1a1a1a}.c{fill:#1a1a1a;stroke:#b4b3ad}.ct{fill:#f1f0ec}.c.on{fill:#5dcaa5;stroke:#5dcaa5}.ct.on{fill:#04342c}.c.cur{fill:#fff;stroke:#fff}.ct.cur{fill:#1a1a1a}
+}</style>
+<rect class="bg" width="888" height="654"/>
+<text x="20" y="30" class="t" style="font-size:18px">Contact export</text>
+<text x="20" y="51" class="m" style="font-size:13px">The whole change</text>
+<rect class="lane" x="16" y="66" width="856" height="538" rx="12"/>
+<line class="lane" x1="16" y1="206" x2="872" y2="206"/>
+<line class="lane" x1="16" y1="346" x2="872" y2="346"/>
+<g><path class="line" d="M424 410L438 410L438 162L427 162"/><path class="head" d="M433 156L427 162L433 168"/><text x="446" y="364.4" class="m">ready</text></g>
+<g><path class="line" d="M424 426L461 426"/><path class="head" d="M455 432L461 426L455 420"/></g>
+<g><path class="line bad" d="M636 286L673 286"/><path class="head bad" d="M667 292L673 286L667 280"/></g>
+<g><path class="line" d="M424 146L461 146"/><path class="head" d="M455 152L461 146L455 140"/></g>
+<g><path class="line" d="M212 426L249 426"/><path class="head" d="M243 432L249 426L243 420"/></g>
+<g><path class="line" d="M212 286L249 286"/><path class="head" d="M243 292L249 286L243 280"/></g>
+<g><path class="line" d="M550 182L550 247"/><path class="head" d="M556 241L550 247L544 241"/><text x="558" y="228.3" class="m">click</text></g>
+<g><path class="line" d="M40 286L26 286L26 426L37 426"/><path class="head" d="M31 432L37 426L31 420"/><text x="34" y="339" class="m">start</text></g>
+<g><path class="line" d="M338 250L338 185"/><path class="head" d="M332 191L338 185L344 191"/><text x="346" y="221.5" class="m">same export</text></g>
+<g><path class="line" d="M126 182L126 247"/><path class="head" d="M132 241L126 247L120 241"/></g>
+<g><path class="line bad" d="M126 462L126 505"/><path class="head bad" d="M132 499L126 505L120 499"/><text x="134" y="487.5" class="m">it stops</text></g>
+<text x="40" y="93" class="t" style="font-size:15px">Contacts page</text>
+<text x="40" y="233" class="t" style="font-size:15px">Our server</text>
+<text x="40" y="373" class="t" style="font-size:15px">Background worker</text>
+<text x="200.1" y="373" class="m">works while Anna does other things</text>
+<g class="box changed"><rect x="40" y="110" width="172" height="72" rx="7"/><text x="52" y="134" class="t">Click Export</text><text x="52" y="153" class="m">Anna gets an answer</text><text x="52" y="170" class="m">in one second</text></g><g><rect class="c" x="189" y="101" width="18" height="18" rx="9"/><text x="198" y="113.8" class="ct" text-anchor="middle">1</text></g>
+<g class="box new"><rect x="252" y="110" width="172" height="72" rx="7"/><text x="264" y="134" class="t">Show the state</text><text x="264" y="153" class="m">&quot;We are making</text><text x="264" y="170" class="m">your file&quot;</text></g><g><rect class="c" x="401" y="101" width="18" height="18" rx="9"/><text x="410" y="113.8" class="ct" text-anchor="middle">3</text></g>
+<g class="box new"><rect x="464" y="110" width="172" height="72" rx="7"/><text x="476" y="134" class="t">Download link</text><text x="476" y="153" class="m">only when the file</text><text x="476" y="170" class="m">is complete</text></g><g><rect class="c" x="613" y="101" width="18" height="18" rx="9"/><text x="622" y="113.8" class="ct" text-anchor="middle">3</text></g>
+<g class="box note"><text x="688" y="134" class="t">Not in this work</text><text x="688" y="153" class="m">other data, columns,</text><text x="688" y="170" class="m">emails, schedules</text></g>
+<g class="box new"><rect x="40" y="250" width="172" height="72" rx="7"/><text x="52" y="274" class="t">Save the request</text><text x="52" y="293" class="m">who asked, which</text><text x="52" y="310" class="m">list, which state</text></g><g><rect class="c" x="189" y="241" width="18" height="18" rx="9"/><text x="198" y="253.8" class="ct" text-anchor="middle">1</text></g>
+<g class="box new"><rect x="252" y="250" width="172" height="72" rx="7"/><text x="264" y="274" class="t">Second click</text><text x="264" y="293" class="m">show the first export,</text><text x="264" y="310" class="m">do not start another</text></g><g><rect class="c" x="401" y="241" width="18" height="18" rx="9"/><text x="410" y="253.8" class="ct" text-anchor="middle">4</text></g>
+<g class="box new"><rect x="464" y="250" width="172" height="72" rx="7"/><text x="476" y="274" class="t">Check the person</text><text x="476" y="293" class="m">is it Anna? is the file</text><text x="476" y="310" class="m">under 24 hours old?</text></g><g><rect class="c" x="610.3" y="241" width="23.3" height="18" rx="9"/><text x="622" y="253.8" class="ct" text-anchor="middle">F1</text></g><g><rect class="c" x="592" y="241" width="18" height="18" rx="9"/><text x="601" y="253.8" class="ct" text-anchor="middle">5</text></g>
+<g class="box stop"><rect x="676" y="250" width="172" height="72" rx="7"/><text x="688" y="274" class="t">Refused</text><text x="688" y="293" class="m">Ben cannot get</text><text x="688" y="310" class="m">the file of Anna</text></g><g><rect class="c" x="825" y="241" width="18" height="18" rx="9"/><text x="834" y="253.8" class="ct" text-anchor="middle">5</text></g>
+<g class="box new"><rect x="40" y="390" width="172" height="72" rx="7"/><text x="52" y="414" class="t">Make the file</text><text x="52" y="433" class="m">50,000 contacts,</text><text x="52" y="450" class="m">about 96 seconds</text></g><g><rect class="c" x="189" y="381" width="18" height="18" rx="9"/><text x="198" y="393.8" class="ct" text-anchor="middle">2</text></g>
+<g class="box new"><rect x="252" y="390" width="172" height="72" rx="7"/><text x="264" y="414" class="t">File is ready</text><text x="264" y="433" class="m">only after the</text><text x="264" y="450" class="m">last contact</text></g><g><rect class="c" x="401" y="381" width="18" height="18" rx="9"/><text x="410" y="393.8" class="ct" text-anchor="middle">2</text></g>
+<g class="box new"><rect x="464" y="390" width="172" height="72" rx="7"/><text x="476" y="414" class="t">Delete old files</text><text x="476" y="433" class="m">each night</text></g><g><rect class="c" x="613" y="381" width="18" height="18" rx="9"/><text x="622" y="393.8" class="ct" text-anchor="middle">5</text></g>
+<g class="box stop"><rect x="40" y="508" width="172" height="72" rx="7"/><text x="52" y="532" class="t">Export failed</text><text x="52" y="551" class="m">Anna sees &quot;failed&quot;,</text><text x="52" y="568" class="m">and gets no file</text></g><g><rect class="c" x="189" y="499" width="18" height="18" rx="9"/><text x="198" y="511.8" class="ct" text-anchor="middle">2</text></g>
+<rect class="new key" x="24" y="624" width="16" height="12" rx="3" stroke-width="1.2"/>
+<text x="48" y="634.5" class="m">New</text>
+<rect class="changed key" x="95" y="624" width="16" height="12" rx="3" stroke-width="1.2"/>
+<text x="119" y="634.5" class="m">Changed</text>
+<rect class="stop key" x="188.4" y="624" width="16" height="12" rx="3" stroke-width="1.2"/>
+<text x="212.4" y="634.5" class="m">Refused or failed</text>
+<rect class="c" x="330.1" y="624" width="16" height="12" rx="6"/>
+<text x="354.1" y="634.5" class="m">Number of the commit that builds it</text>
+</svg>
